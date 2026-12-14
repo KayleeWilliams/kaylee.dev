@@ -1,4 +1,5 @@
 ---
+import { clock, duration, score } from "@/lib/activity/score";
 import { getGitHubContributionCalendar } from "@/lib/get-github-contribution-calendar";
 import { socialConfig } from "@/lib/site-config";
 import Icon from "@/src/components/Icon.astro";
@@ -18,7 +19,15 @@ for (const { date: iso } of days) {
   const month = monthLabel.format(new Date(iso));
   months.set(month, (months.get(month) ?? 0) + 1);
 }
-const peak = Math.max(1, ...days.map((day) => day.count));
+const counts = days.map((day) => day.count);
+const peak = Math.max(1, ...counts);
+const notes = score(counts);
+const playable = counts.some(Boolean);
+const readouts = days.map(({ count, date }, index) => {
+  const contributions = `${count.toLocaleString("en-GB")} contribution${count === 1 ? "" : "s"}`;
+  const label = `${dayLabel.format(new Date(date))} · ${contributions}`;
+  return playable ? `${label} · ${notes[index].name}` : label;
+});
 const summary =
   calendar &&
   `${calendar.total.toLocaleString("en-GB")} contributions in ${calendar.rangeDays} days`;
@@ -33,15 +42,32 @@ const summary =
         </a>
       </h2>
       {days.length > 0 && <span data-summary>{summary}</span>}
+      {playable && (
+        <button
+          type="button"
+          class="listen"
+          hidden
+          aria-label="Play GitHub activity on bass"
+          title="Play GitHub activity on bass"
+        >
+          <span class="disc" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+              <path class="play" d="M5.75 4.75a1.15 1.15 0 0 1 1.73-1l8.8 5.25a1.16 1.16 0 0 1 0 2l-8.8 5.25a1.15 1.15 0 0 1-1.73-1Z" />
+              <path class="pause" d="M5 5a1 1 0 0 1 1-1h1.8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm6.2 0a1 1 0 0 1 1-1H14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-1.8a1 1 0 0 1-1-1z" />
+            </svg>
+          </span>
+          <span class="remaining" aria-hidden="true">{clock(duration(days.length))}</span>
+        </button>
+      )}
     </div>
     {days.length ? (
       <>
-        <activity-plot class="graph">
+        <activity-plot class="graph" data-counts={JSON.stringify(counts)}>
           <div class="bars" aria-hidden="true">
-            {days.map((day) => (
+            {days.map((day, index) => (
               <time
                 datetime={day.date}
-                data-readout={`${dayLabel.format(new Date(day.date))} · ${day.count.toLocaleString("en-GB")} contribution${day.count === 1 ? "" : "s"}`}
+                data-readout={readouts[index]}
                 style={`--amount:${(100 * Math.sqrt(day.count / peak)).toFixed(2)}%`}
               />
             ))}
@@ -73,53 +99,18 @@ const summary =
 )}
 
 <script>
+  import { connectPlot } from "./activity/plot";
+
   class ActivityPlot extends HTMLElement {
-    #ready = false;
+    #disconnect?: () => void;
 
     connectedCallback() {
-      if (this.#ready) return;
-      const input = this.querySelector("input");
-      const readout = this.parentElement?.querySelector<HTMLElement>("[data-summary]");
-      const bars = this.querySelectorAll("time");
-      if (!input || !readout || !bars.length) return;
+      this.#disconnect ??= connectPlot(this);
+    }
 
-      this.#ready = true;
-      const summary = readout.textContent;
-      let selected: HTMLTimeElement | undefined;
-      const show = () => {
-        const bar = bars[input.valueAsNumber];
-        if (selected === bar) return;
-        selected?.removeAttribute("data-selected");
-        selected = bar;
-        selected.setAttribute("data-selected", "");
-        const text = selected.dataset.readout ?? "";
-        input.setAttribute("aria-valuetext", text);
-        readout.textContent = text;
-      };
-      const clear = () => {
-        selected?.removeAttribute("data-selected");
-        selected = undefined;
-        readout.textContent = summary;
-      };
-      const inspect = (event: PointerEvent) => {
-        const { left, width } = input.getBoundingClientRect();
-        input.valueAsNumber = Math.floor(((event.clientX - left) / width) * bars.length);
-        show();
-      };
-
-      input.setAttribute("aria-valuetext", bars[input.valueAsNumber].dataset.readout ?? "");
-      input.addEventListener("input", show);
-      input.addEventListener("focus", show);
-      input.addEventListener("blur", clear);
-      input.addEventListener("pointermove", inspect);
-      input.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        input.focus({ preventScroll: true });
-        inspect(event);
-      });
-      input.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse" && !input.matches(":focus-visible")) clear();
-      });
+    disconnectedCallback() {
+      this.#disconnect?.();
+      this.#disconnect = undefined;
     }
   }
   customElements.define("activity-plot", ActivityPlot);
@@ -131,12 +122,42 @@ const summary =
     min-width: 0;
   }
   .graph-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 14px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0 22px;
+    align-items: center;
     margin-bottom: 10px;
+  }
+  .listen:not([hidden]) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 72px;
+    min-height: 44px;
+    font-size: 0.87rem;
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+    border-radius: 6px;
+  }
+  .disc {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border-radius: 50%;
+    transition: background-color 150ms var(--ease);
+  }
+  .remaining {
+    min-width: 4ch;
+    text-align: left;
+  }
+  .activity:not([data-playing]) .pause,
+  .activity[data-playing] .play {
+    display: none;
   }
   h2 {
     font-size: 1.2rem;
@@ -175,6 +196,32 @@ const summary =
     background: var(--primary);
     border-radius: 16px;
   }
+  time[data-now] ~ time:not([data-selected]) {
+    background: color-mix(in oklch, var(--primary) 70%, var(--background));
+  }
+  time[data-now] {
+    display: flex;
+    justify-content: center;
+  }
+  time[data-now]::before {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    content: "";
+    background: var(--foreground);
+    opacity: 0.66;
+  }
+  time[data-now]::after {
+    position: absolute;
+    top: -6px;
+    width: 6px;
+    height: 6px;
+    content: "";
+    background: var(--foreground);
+    border-radius: 50%;
+  }
+  time[data-now],
   time[data-selected] {
     background: var(--foreground);
     outline: 1px solid var(--foreground);
@@ -241,9 +288,39 @@ const summary =
       width: 1px;
     }
   }
+  @media (hover: hover) and (pointer: fine) {
+    .listen:hover .disc {
+      background: var(--primary-hover);
+    }
+    .listen:hover {
+      color: var(--primary);
+    }
+  }
   @media (max-width: 620px) {
     .graph-heading {
-      flex-direction: column;
+      grid-template-columns: 1fr auto;
+      column-gap: 8px;
+    }
+    [data-summary] {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .listen {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .listen,
+    .disc {
+      transition: none;
+    }
+    .listen:active {
+      scale: 1;
+    }
+    time[data-now]::before,
+    time[data-now]::after {
+      display: none;
     }
   }
 </style>
