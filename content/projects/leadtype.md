@@ -1,6 +1,7 @@
 ---
 title: "Leadtype"
-description: "Leadtype generates llms.txt, Markdown mirrors, and agent-readable pages from the same source as human docs."
+description: "Publish HTML and Markdown from one source"
+order: 5
 date: "2026-01-01"
 tags: ["TypeScript", "AI Agents"]
 url: "https://leadtype.dev"

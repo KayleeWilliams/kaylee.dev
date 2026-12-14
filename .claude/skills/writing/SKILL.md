@@ -15,19 +15,19 @@ Kaylee writes concisely and factually — keep that. "Storytelling" here never m
 
 One "why" sentence is usually enough. If a paragraph only lists whats, it's a job description, not copy — add the causal link or cut it.
 
-The throughline across everything: **compliance belongs in code.** c15t (consent), DSAR (data rights), Cookiebench (performance), Leadtype (agent docs) are one stack built on that thesis, not separate projects.
+Connect the Inth SDK and c15t to the engineering decisions behind consent enforcement. Explain how Code Audit and Website Audit detect changes to data collection. Keep the title **founding engineer at Inth**.
 
 ## Voice rules
 
-- Precise, playful, design-minded. Short sentences. No hedging, no hype.
+- Precise, understated, design-minded. Short sentences. No hedging, no hype.
 - Max one or two winks per page, and they must be earned (a real observation, not decoration).
-- **No hardcoded metrics in prose.** Stars/downloads live in the live-fetched badges (Hero card, Stats); static numbers go stale and read as founder copy. Kaylee rejected "1,800+ stars and 190K+ downloads a month" in about prose explicitly.
+- **No hardcoded metrics in prose.** Stars/downloads live in the c15t stats; static numbers go stale and read as founder copy. Kaylee rejected "1,800+ stars and 190K+ downloads a month" in about prose explicitly.
 - **No narrated career moments.** Talks and judging live in the appearances list; prose doesn't retell them ("the case I made on stage…" was rejected as sounding like her boss).
 - First person, her voice. She is not the founder-editorial register of burnedchris.com — borrow its clarity, never its tone or its self-mythologizing.
 
 ## Banned
 
-- "bloat", "no bloat", "zero bloat", "minimal bundle" as self-description — filler we removed twice already. (Exception: Cookiebench's "measure the bloat" line, where it's the literal subject.)
+- "bloat", "no bloat", "zero bloat", "minimal bundle" as self-description — filler we removed twice already.
 - Adjective-stacked capability claims ("blazing fast", "beautifully crafted", "high-performance X") — replace with the number or artifact that proves it.
 - Labels that announce personality instead of demonstrating it.
 - Static star/download counts written into prose (badges carry the numbers live).
@@ -46,7 +46,7 @@ Distilled from Wikipedia's "Signs of AI writing" (via blader/humanizer). These p
 - Tacked-on "-ing" analysis: "…, showcasing her commitment to…" → cut, or make it its own factual sentence.
 - Negative parallelism: "not just X, it's Y", "it's more than a banner" → state what it is.
 - False ranges: "from consent to compliance" when the endpoints aren't a scale → list the actual things.
-- Forced rule-of-three triads for rhythm. (Real lists of real things — c15t, DSAR, Cookiebench — are exempt.)
+- Forced rule-of-three triads for rhythm. Real lists of projects such as c15t, Cookiebench and Leadtype are exempt.
 - Filler: "in order to", "it's important to note", "at this point in time" → shorter.
 - Generic upbeat closers ("exciting times ahead") → end on a fact or don't add an ending.
 
@@ -59,13 +59,13 @@ Titles and descriptions in `lib/seo.ts` have hard limits: title ≤60 chars, des
 | File | Renders |
 |---|---|
 | `content/site/about.md` | `/about` prose. The main story arc lives here. Experience and appearances render below it on the same page — don't repeat them in the prose. |
-| `content/site/hero.md` | c15t card on the homepage. Live star/download badges render alongside, so `description` makes the qualitative claim, not the numeric one. `currentWork` feeds the agent markdown mirror. |
-| `content/site/profile.md` | **Not rendered in HTML.** It is the `## Profile` section of the agent markdown mirror (`/about.md`, `/llms.txt`). |
-| `content/site/person.json` | `description` = homepage SEO meta. `bio` = records-page subtitle — **it truncates, keep it short**. `headline`/`tagline` currently unused. `appearances` render on `/about`. |
-| `content/experience/*.md` | Frontmatter `description` shows in the `/about` experience list. Bodies no longer render as HTML pages (`/experience/*` 301s to `/about`) but **do ship to agents via `/llms-full.txt`** — keep them clean. |
-| `content/projects/*.md` | Project cards on `/projects`. |
+| `content/site/hero.md` | The privacy engineering introduction on the homepage, `/index.md` and `/llms-full.txt`. |
+| `content/site/profile.md` | Profile introduction in `/index.md` and `/llms-full.txt`. |
+| `content/site/person.json` | `description` = homepage SEO meta. `bio` = records-page subtitle — **it truncates, keep it short**. `appearances` and `speaking` render on `/about#speaking` and in the Markdown copies. |
+| `content/experience/*.md` | Frontmatter `description` shows in the `/about` experience list. These descriptions also appear in the Markdown copies. The detail pages redirect to `/about`. |
+| `content/projects/*.md` | Featured descriptions appear in the homepage disclosures. The body of each featured project appears on `/projects`. Other projects use the description as a short label. |
 | `public/AGENTS.md` | Deploys verbatim to `kaylee.dev/AGENTS.md` — the agent-facing site doc. **Not the same file as the repo-root `AGENTS.md`** (contributor doc). Its one-line positioning must stay in sync with the thesis. |
-| `lib/agent-markdown.ts` | Hardcoded strings for `/llms.txt` (the summary blockquote), `/sitemap.md`, and the 404 markdown. `/llms.txt` is the first agent entrypoint — update its summary whenever positioning changes. |
+| `lib/agent-markdown.ts` | Builds the individual mirrors, `/sitemap.md` and `/llms.txt`. The summary comes from `person.json`. `/llms.txt` is the first agent entrypoint — update its summary whenever positioning changes. |
 | `lib/seo.ts` | Per-page `<title>`/meta descriptions. |
 
 ## Checklist before finishing a copy change

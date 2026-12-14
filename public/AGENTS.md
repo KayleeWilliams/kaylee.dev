@@ -1,33 +1,22 @@
-# AGENTS.md
+# Kaylee Williams
 
-The personal website of **Kaylee Williams**, founding engineer at Inth (YC P26)
-and co-author of [c15t](https://c15t.com). She builds the open-source compliance
-stack: c15t for consent, DSAR for data rights, Cookiebench for performance, and
-Leadtype for agent-readable docs. Compliance belongs in code.
+Kaylee Williams is a founding engineer at [Inth](https://inth.com) (YC P26)
+and co-author of [c15t](https://c15t.com). She designs and builds consent SDKs
+for web and mobile apps. Her work on Code Audit and Website Audit helps teams
+trace changes in how software collects and shares personal data.
 
-## Agent-readable files
+Kaylee is open to speaking at conferences and meetups about privacy engineering,
+web performance and developer tooling. See [past appearances](/about#speaking)
+and [contact links](/connect).
 
-- `/llms.txt`: concise index (llmstxt.org format)
-- `/llms-full.txt`: the full profile inlined, including live OSS activity
-- `/sitemap.md`: Markdown sitemap; `/sitemap.xml`: XML sitemap
-- Markdown mirrors are available at `/index.md`, `/about.md`, `/projects.md`,
-  `/blog.md`, `/connect.md`, `/records.md`, and `/blog/{slug}.md`
-- The matching HTML pages answer `Accept: text/markdown` with their Markdown mirror
+## Reading the site
 
-## Usage
+- Start with [the index](/llms.txt) or read [the full profile](/llms-full.txt).
+- Browse the [Markdown sitemap](/sitemap.md) or the [XML sitemap](/sitemap.xml).
+- Read [Home](/index.md), [About](/about.md), [Projects](/projects.md),
+  [Writing](/blog.md) and [Connect](/connect.md) in Markdown.
+- Local articles have a Markdown copy at `/blog/{slug}.md`. Writing also
+  includes Kaylee's engineering posts for Inth.
 
-Fetch `/llms.txt` for an overview of Kaylee's work, then `/llms-full.txt` for
-detail. Each page's `.md` mirror includes YAML frontmatter for `title`,
-`description`, `canonical_url`, and `last_updated`.
-
-```bash
-curl https://www.kaylee.dev/llms.txt
-curl -H "Accept: text/markdown" https://www.kaylee.dev/about
-```
-
-## Conventions
-
-- Structured data: JSON-LD `@graph` (`Person`, `WebSite`, `WebPage`,
-  `BreadcrumbList`) on every HTML page
-- Per-page canonical URLs and Open Graph metadata
-- Markdown endpoints return `Link: <canonical>; rel="canonical"`
+HTML pages link to their Markdown copies with `rel="alternate"`. The JSON-LD
+graph identifies Kaylee, the site, the current page and its breadcrumbs.

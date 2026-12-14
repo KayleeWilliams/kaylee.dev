@@ -1,20 +1,231 @@
 ---
+import { getAllProjects } from "@/lib/get-all-projects";
+import { getSiteContent } from "@/lib/get-site-content";
+import { renderMarkdown } from "@/lib/render-markdown";
+import { pageSeo } from "@/lib/seo";
+import { inthUrl } from "@/lib/site-config";
 import GitHubContributionGraph from "@/src/components/GitHubContributionGraph.astro";
-import Hero from "@/src/components/Hero.astro";
+import Icon from "@/src/components/Icon.astro";
 import Stats from "@/src/components/Stats.astro";
-import BaseLayout from "@/src/layouts/BaseLayout.astro";
-import { personConfig } from "@/lib/site-config";
+import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-const githubUrl = personConfig.sameAs.find((url) =>
-  url.includes("github.com/")
-);
-const githubUsername = githubUrl?.split("/").at(-1);
+const [hero, projects] = await Promise.all([getSiteContent("hero"), getAllProjects()]);
 ---
 
-<BaseLayout>
-  <Hero />
-  <Stats />
-  {githubUsername ? <GitHubContributionGraph username={githubUsername} /> : null}
-</BaseLayout>
+<SiteLayout {...pageSeo.home}>
+  <div class="work">
+    <section class="inth">
+      <div class="heading">
+        <h2>{hero.title}</h2>
+        <a href={inthUrl}>
+          inth.com <Icon name="arrow-up-right" />
+        </a>
+      </div>
+      <Fragment set:html={renderMarkdown(hero.content)} />
+    </section>
+    <section class="projects">
+      <div class="heading">
+        <h2>Open source</h2>
+        <a href="/projects">
+          All projects <Icon name="arrow-right" />
+        </a>
+      </div>
+      {projects.map(
+        ({ title, description, github, featured }) =>
+          featured && (
+            <details name="work">
+              <summary>
+                <strong>{title}</strong>
+                <span>{featured.subject}</span>
+                <i aria-hidden="true"></i>
+              </summary>
+              <div class="detail">
+                <p>{description}</p>
+                <div class="resources">
+                  {Object.entries({ Source: github, ...featured.links }).map(([label, href]) => (
+                    <a href={href}>
+                      {label}
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </details>
+          )
+      )}
+    </section>
+    <Stats />
+  </div>
+  <GitHubContributionGraph slot="activity" />
+</SiteLayout>
+
+<style>
+  .heading a,
+  .resources a {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
+    gap: 5px;
+  }
+  .inth {
+    margin-bottom: 26px;
+  }
+  .inth :global(p) {
+    font-size: 1.08rem;
+    line-height: 1.58;
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+  .inth :global(p + p) {
+    margin-top: 0.8em;
+  }
+  .inth :global(p a) {
+    display: inline-block;
+    max-width: 100%;
+    font-weight: 660;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklch, var(--primary) 46%, transparent);
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: 1.33rem;
+    font-weight: 740;
+    letter-spacing: -0.035em;
+  }
+  .heading a {
+    color: var(--muted-foreground);
+    font-size: 0.93rem;
+    font-weight: 580;
+  }
+  details {
+    border-top: var(--rule) solid var(--border);
+  }
+  details:last-of-type {
+    border-bottom: var(--rule) solid var(--border);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: minmax(118px, 28%) 1fr 18px;
+    gap: 12px;
+    min-height: 55px;
+    padding-block: 8px;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  strong {
+    font-size: 1.12rem;
+    letter-spacing: -0.025em;
+    font-weight: 740;
+  }
+  summary span {
+    font-size: 0.96rem;
+    color: var(--muted-foreground);
+  }
+  summary i {
+    display: grid;
+    place-items: center;
+    color: var(--muted-foreground);
+  }
+  summary i::before,
+  summary i::after {
+    content: "";
+    grid-area: 1/1;
+    width: 13px;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+  summary i::after {
+    transform: rotate(90deg);
+    transition: transform 160ms var(--ease);
+  }
+  [open] summary i::after {
+    transform: rotate(0deg);
+  }
+  [open] summary strong,
+  [open] summary i {
+    color: var(--primary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    summary:hover strong,
+    summary:hover i {
+      color: var(--primary);
+    }
+  }
+  .detail {
+    padding-bottom: 10px;
+  }
+  .detail p {
+    max-width: 63ch;
+    text-wrap: pretty;
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+  .resources {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    font-size: 0.91rem;
+    font-weight: 640;
+  }
+  .resources :global(svg) {
+    height: 14px;
+    width: 14px;
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 805px) {
+    .inth {
+      margin-bottom: 20px;
+    }
+    .inth :global(p) {
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 540px) {
+    summary {
+      grid-template-columns: minmax(105px, 33%) 1fr 16px;
+      min-height: 52px;
+      gap: 8px;
+    }
+    strong {
+      font-size: 1rem;
+    }
+    summary span {
+      font-size: 0.875rem;
+    }
+    .detail p {
+      font-size: 0.96rem;
+    }
+    .resources {
+      gap: 0 15px;
+    }
+    .resources a {
+      font-size: 0.875rem;
+      gap: 3px;
+    }
+  }
+  @media (max-width: 350px) {
+    .resources {
+      gap: 0 10px;
+    }
+    .resources a {
+      font-size: 0.84rem;
+    }
+  }
+</style>

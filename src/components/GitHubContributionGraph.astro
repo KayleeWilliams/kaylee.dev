@@ -1,94 +1,249 @@
 ---
 import { getGitHubContributionCalendar } from "@/lib/get-github-contribution-calendar";
-import Card from "./Card.astro";
-import CardContent from "./CardContent.astro";
-import CardHeader from "./CardHeader.astro";
-import CardTitle from "./CardTitle.astro";
+import { socialConfig } from "@/lib/site-config";
+import Icon from "@/src/components/Icon.astro";
 
-type Props = {
-  username: string;
-};
-
-const { username } = Astro.props;
-const calendar = await getGitHubContributionCalendar(username);
-
-const levelClasses = {
-  0: "bg-[oklch(0.955_0.008_293)] ring-[oklch(0.9_0.014_293)] dark:bg-[oklch(0.27_0.025_293)] dark:ring-[oklch(0.32_0.03_293)]",
-  1: "bg-[oklch(0.86_0.06_293)] ring-[oklch(0.8_0.075_293)] dark:bg-[oklch(0.38_0.07_293)] dark:ring-[oklch(0.43_0.076_293)]",
-  2: "bg-[oklch(0.76_0.11_293)] ring-[oklch(0.7_0.13_293)] dark:bg-[oklch(0.47_0.11_293)] dark:ring-[oklch(0.52_0.116_293)]",
-  3: "bg-[oklch(0.64_0.16_293)] ring-[oklch(0.59_0.17_293)] dark:bg-[oklch(0.565_0.14_293)] dark:ring-[oklch(0.615_0.146_293)]",
-  4: "bg-[oklch(0.52_0.21_293)] ring-[oklch(0.47_0.2_293)] dark:bg-[oklch(0.675_0.145_293)] dark:ring-[oklch(0.725_0.135_293)]",
-} as const;
-
-function formatDay(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+const github = socialConfig.find(({ icon }) => icon === "github")?.url;
+const username = github?.split("/").at(-1);
+const calendar = username ? await getGitHubContributionCalendar(username) : null;
+const days = calendar?.days ?? [];
+const dayLabel = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});
+const monthLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" });
+const months = new Map<string, number>();
+for (const { date: iso } of days) {
+  const month = monthLabel.format(new Date(iso));
+  months.set(month, (months.get(month) ?? 0) + 1);
 }
+const peak = Math.max(1, ...days.map((day) => day.count));
+const summary =
+  calendar &&
+  `${calendar.total.toLocaleString("en-GB")} contributions in ${calendar.rangeDays} days`;
 ---
 
-{
-  calendar ? (
-    <Card>
-      <CardHeader class="pb-4">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <CardTitle as="h2" class="text-lg">GitHub contributions</CardTitle>
-            <p class="mt-1 max-w-prose text-muted-foreground text-sm leading-snug">
-              {calendar.total.toLocaleString()} public contributions in the last{" "}
-              {calendar.rangeDays} days
-            </p>
-          </div>
-          <p class="shrink-0 text-muted-foreground text-xs tabular-nums">
-            {calendar.activeDays} active days
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div class="pb-1">
-          <div
-            aria-label={`${calendar.total.toLocaleString()} GitHub contributions across the last ${calendar.rangeDays} days`}
-            class="grid grid-flow-col grid-rows-6 gap-[3px] [grid-auto-columns:minmax(0,1fr)] sm:gap-1"
-            role="img"
-          >
-            {calendar.days.map((day) => (
+{github && (
+  <section class="activity" aria-label="GitHub contributions">
+    <div class="graph-heading">
+      <h2>
+        <a href={github}>
+          GitHub activity <Icon name="arrow-up-right" />
+        </a>
+      </h2>
+      {days.length > 0 && <span data-summary>{summary}</span>}
+    </div>
+    {days.length ? (
+      <>
+        <activity-plot class="graph">
+          <div class="bars" aria-hidden="true">
+            {days.map((day) => (
               <time
-                aria-label={`${day.count.toLocaleString()} ${
-                  day.count === 1 ? "contribution" : "contributions"
-                } on ${formatDay(day.date)}`}
-                class={`aspect-square rounded-[2px] ring-1 ${levelClasses[day.level]}`}
                 datetime={day.date}
-                title={`${day.count.toLocaleString()} ${
-                  day.count === 1 ? "contribution" : "contributions"
-                } on ${formatDay(day.date)}`}
+                data-readout={`${dayLabel.format(new Date(day.date))} · ${day.count.toLocaleString("en-GB")} contribution${day.count === 1 ? "" : "s"}`}
+                style={`--amount:${(100 * Math.sqrt(day.count / peak)).toFixed(2)}%`}
               />
             ))}
           </div>
-          <div class="mt-3 flex items-center justify-end text-muted-foreground text-xs">
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span>Less</span>
-              <span
-                class={`size-2 rounded-[2px] ring-1 ${levelClasses[0]}`}
-              />
-              <span
-                class={`size-2 rounded-[2px] ring-1 ${levelClasses[1]}`}
-              />
-              <span
-                class={`size-2 rounded-[2px] ring-1 ${levelClasses[2]}`}
-              />
-              <span
-                class={`size-2 rounded-[2px] ring-1 ${levelClasses[3]}`}
-              />
-              <span
-                class={`size-2 rounded-[2px] ring-1 ${levelClasses[4]}`}
-              />
-              <span>More</span>
-            </div>
-          </div>
+          <input
+            type="range"
+            aria-label={`${summary}. Explore GitHub contributions by day`}
+            min="0"
+            max={days.length - 1}
+            value={days.length - 1}
+          />
+        </activity-plot>
+        <div class="dates" aria-hidden="true">
+          {[...months].map(([month, count]) => (
+            <span style={`flex:${count}`}>{month}</span>
+          ))}
         </div>
-      </CardContent>
-    </Card>
-  ) : null
-}
+      </>
+    ) : (
+      <p class="text-sm text-muted-foreground">
+        The calendar is unavailable.{" "}
+        <a href={github} class="text-primary underline">
+          See my work on GitHub
+        </a>
+        .
+      </p>
+    )}
+  </section>
+)}
+
+<script>
+  class ActivityPlot extends HTMLElement {
+    #ready = false;
+
+    connectedCallback() {
+      if (this.#ready) return;
+      const input = this.querySelector("input");
+      const readout = this.parentElement?.querySelector<HTMLElement>("[data-summary]");
+      const bars = this.querySelectorAll("time");
+      if (!input || !readout || !bars.length) return;
+
+      this.#ready = true;
+      const summary = readout.textContent;
+      let selected: HTMLTimeElement | undefined;
+      const show = () => {
+        const bar = bars[input.valueAsNumber];
+        if (selected === bar) return;
+        selected?.removeAttribute("data-selected");
+        selected = bar;
+        selected.setAttribute("data-selected", "");
+        const text = selected.dataset.readout ?? "";
+        input.setAttribute("aria-valuetext", text);
+        readout.textContent = text;
+      };
+      const clear = () => {
+        selected?.removeAttribute("data-selected");
+        selected = undefined;
+        readout.textContent = summary;
+      };
+      const inspect = (event: PointerEvent) => {
+        const { left, width } = input.getBoundingClientRect();
+        input.valueAsNumber = Math.floor(((event.clientX - left) / width) * bars.length);
+        show();
+      };
+
+      input.setAttribute("aria-valuetext", bars[input.valueAsNumber].dataset.readout ?? "");
+      input.addEventListener("input", show);
+      input.addEventListener("focus", show);
+      input.addEventListener("blur", clear);
+      input.addEventListener("pointermove", inspect);
+      input.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        input.focus({ preventScroll: true });
+        inspect(event);
+      });
+      input.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "mouse" && !input.matches(":focus-visible")) clear();
+      });
+    }
+  }
+  customElements.define("activity-plot", ActivityPlot);
+</script>
+
+<style>
+  .activity {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .graph-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-size: 1.2rem;
+    font-weight: 730;
+    letter-spacing: -0.03em;
+  }
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+  }
+  [data-summary],
+  .dates {
+    color: var(--muted-foreground);
+    font-size: 0.87rem;
+  }
+  .graph {
+    display: block;
+    position: relative;
+    isolation: isolate;
+  }
+  .bars {
+    pointer-events: none;
+    user-select: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: min(0.21vw, 2.5px);
+    height: 126px;
+  }
+  time {
+    display: block;
+    height: max(2px, var(--amount));
+    background: var(--primary);
+    border-radius: 16px;
+  }
+  time[data-selected] {
+    background: var(--foreground);
+    outline: 1px solid var(--foreground);
+  }
+  activity-plot:not(:defined) input {
+    display: none;
+  }
+  .graph input {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    font-size: 1rem;
+    background: transparent;
+    color: transparent;
+    cursor: crosshair;
+    touch-action: pan-y pinch-zoom;
+  }
+  .graph input::-webkit-slider-thumb {
+    appearance: none;
+    width: 1px;
+    height: 1px;
+    background: transparent;
+  }
+  .graph input::-moz-range-thumb {
+    border: 0;
+    background: transparent;
+  }
+  .graph input::-moz-range-track {
+    background: transparent;
+  }
+  .dates {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .dates span:first-child {
+    text-align: start;
+  }
+  .dates span:last-child {
+    text-align: end;
+  }
+  @media (max-height: 830px) {
+    .bars {
+      height: 98px;
+    }
+  }
+  @media (max-width: 805px) {
+    .bars {
+      gap: 1px;
+      height: 94px;
+    }
+  }
+  @media (max-width: 480px) {
+    /* Let the spaces absorb fractional pixels so adjacent days stay distinct. */
+    .bars {
+      gap: 0;
+      justify-items: center;
+    }
+    time {
+      width: 1px;
+    }
+  }
+  @media (max-width: 620px) {
+    .graph-heading {
+      flex-direction: column;
+    }
+  }
+</style>

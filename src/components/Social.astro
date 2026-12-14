@@ -1,0 +1,52 @@
+---
+import { socialConfig } from "@/lib/site-config";
+import Icon from "./Icon.astro";
+
+type Props = { speaking: boolean };
+const { speaking } = Astro.props;
+---
+
+<div class="profiles">
+  <ul class="-ms-3 flex text-muted-foreground" aria-label="Social profiles">
+    {socialConfig.map(({ name, url, icon }) => (
+      <li>
+        <a
+          href={url}
+          aria-label={name}
+          title={name}
+          class="grid size-11 place-items-center rounded-full hover:bg-muted hover:text-primary"
+        >
+          <Icon name={icon} class="size-[18px]" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  {speaking && (
+    <a href="/about#speaking">
+      Speaking <Icon name="arrow-right" />
+    </a>
+  )}
+</div>
+
+<style>
+  .profiles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 18px;
+  }
+  .profiles > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 805px) {
+    .profiles {
+      justify-content: space-between;
+    }
+  }
+</style>

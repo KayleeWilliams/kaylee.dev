@@ -1,45 +1,138 @@
 ---
+import { Image } from "astro:assets";
 import QRCode from "qrcode";
-import ConnectProfile from "@/src/components/ConnectProfile.astro";
-import Pill from "@/src/components/Pill.astro";
-import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { pageSeo } from "@/lib/seo";
 import { personConfig } from "@/lib/site-config";
+import portrait from "@/src/assets/kaylee.jpg";
+import Icon from "@/src/components/Icon.astro";
+import ThemeSwitcher from "@/src/components/ThemeSwitcher.astro";
+import BaseLayout from "@/src/layouts/BaseLayout.astro";
 
-// The QR points at the public /connect linktree; this page is the presenter
-// view Kaylee holds up at events for others to scan.
+export const prerender = true;
+
 const connectUrl = `${personConfig.siteUrl}/connect`;
-// Transparent background; recolor the modules with currentColor so the QR can
-// flip to a high-contrast tone per theme (the card behind it is the quiet zone).
-const qrSvg = (
-  await QRCode.toString(connectUrl, {
-    type: "svg",
-    color: { dark: "#000000", light: "#0000" },
-    margin: 2,
-    width: 280,
-  })
-).replaceAll('stroke="#000000"', 'stroke="currentColor"');
 const displayUrl = connectUrl.replace(/^https?:\/\/(www\.)?/, "");
+// Keep a four-module white margin and dark modules even in dark mode.
+const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
 ---
 
-<BaseLayout
-  title="Scan to connect with Kaylee Williams"
-  description="Scan the QR code to open Kaylee Williams' links: GitHub, LinkedIn, X, Bluesky, Inth, and c15t."
-  variant="minimal"
->
-  <div class="flex flex-col gap-6">
-    <ConnectProfile class="rise" pill={null} />
-
-    <div
-      class="rise relative flex flex-col items-center rounded-lg border border-border bg-card p-6 shadow-xs"
-      style="animation-delay:120ms"
-    >
-      <Pill class="-top-2.5 -right-2 rotate-[8deg]">SCAN ME</Pill>
-      <div
-        aria-label={`QR code linking to ${displayUrl}`}
-        class="w-full text-violet-700 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full dark:text-violet-400"
-        role="img"
-        set:html={qrSvg}
-      />
+<BaseLayout {...pageSeo.share}>
+  <main>
+    <div class="actions">
+      <a href="/connect">
+        <Icon name="arrow-left" /> Connect
+      </a>
+      <ThemeSwitcher />
     </div>
-  </div>
+    <div class="identity">
+      <Image
+        src={portrait}
+        alt=""
+        width={180}
+        height={180}
+        format="webp"
+        quality={88}
+        loading="eager"
+      />
+      <div>
+        <h1>{personConfig.name}</h1>
+        <p>Founding engineer at Inth</p>
+      </div>
+    </div>
+    <div class="qr" role="img" aria-label={`QR code for ${displayUrl}`} set:html={qrSvg} />
+    <a class="url" href="/connect">
+      {displayUrl}
+    </a>
+  </main>
 </BaseLayout>
+
+<style>
+  main {
+    width: min(100% - 40px, 400px);
+    min-height: calc(100dvh - env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: auto;
+    padding-block: max(16px, env(safe-area-inset-top)) 24px;
+  }
+  .actions,
+  .identity,
+  a {
+    display: flex;
+    align-items: center;
+  }
+  .actions {
+    justify-content: space-between;
+    color: var(--muted-foreground);
+    margin-right: -10px;
+  }
+  a {
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .identity {
+    gap: 16px;
+    margin-block: clamp(14px, 3dvh, 28px);
+  }
+  img {
+    flex: none;
+    width: clamp(54px, 16vw, 68px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  h1 {
+    font-weight: 760;
+    font-size: clamp(1.3rem, 6vw, 1.68rem);
+    letter-spacing: -0.04em;
+  }
+  p {
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+  }
+  .qr {
+    width: min(100%, 56dvh);
+    align-self: center;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 0 var(--rule) var(--border);
+  }
+  .qr :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .url {
+    align-self: center;
+    margin-top: 10px;
+    font-size: 1.1rem;
+  }
+  @media (max-height: 480px) and (min-width: 560px) {
+    main {
+      display: grid;
+      width: min(100% - 44px, 760px);
+      grid-template-columns: 1fr min(42%, 85dvh);
+      align-content: center;
+      column-gap: 28px;
+    }
+    .qr {
+      grid-area: 1 / 2 / 4 / 3;
+      width: 100%;
+    }
+    .identity {
+      gap: 10px;
+    }
+    h1 {
+      font-size: 1.28rem;
+    }
+    img {
+      width: 48px;
+    }
+    .url {
+      justify-self: start;
+    }
+  }
+</style>

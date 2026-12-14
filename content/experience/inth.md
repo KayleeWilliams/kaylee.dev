@@ -1,6 +1,6 @@
 ---
 role: "Founding Engineer"
-description: "Consent, data rights, policy evidence, and vendor oversight in code."
+description: "I co-authored [c15t](/projects#c15t), the open-source consent library that grew into the [Inth SDK](/projects#inth-sdk). I also work on [Code Audit](https://inth.com/platform/code-audit) and [Website Audit](https://inth.com/platform/website-audit)."
 logo: "/experience/inth/logo.webp"
 logoDark: "/experience/inth/logo.webp"
 company: "Inth"
@@ -21,6 +21,6 @@ tech:
 
 ### Building compliance infrastructure
 
-Inth puts consent, data rights, policy evidence, and vendor oversight in code. Product teams can ship changes without waiting on manual compliance workflows.
+Inth helps teams manage consent and audit how software collects and shares personal data.
 
-As founding engineer, I work across c15t and Inth's data-rights, policy-evidence, and vendor-oversight tools. c15t runs in your bundle. We're part of YC P26.
+As founding engineer, I work on c15t, the Inth SDK, Code Audit and Website Audit. We're part of YC P26.

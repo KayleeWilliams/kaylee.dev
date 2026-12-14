@@ -4,27 +4,24 @@ import { glob } from "astro/loaders";
 const site = defineCollection({
   loader: glob({ base: "./content/site", pattern: "*.md" }),
   schema: z.object({
-    currentWork: z.array(z.string()).optional(),
-    description: z.string().optional(),
-    docsUrl: z.string().url().optional(),
-    github: z.string().url().optional(),
-    npmPackage: z.string().optional(),
-    projectUrl: z.string().url().optional(),
-    statsUrl: z.string().url().optional(),
-    title: z.string().optional(),
+    title: z.string(),
   }),
 });
 
 const projects = defineCollection({
   loader: glob({ base: "./content/projects", pattern: "*.md" }),
   schema: z.object({
-    active: z.boolean().optional(),
-    date: z.string(),
-    demo: z.string().url().optional(),
+    active: z.boolean().default(true),
+    date: z.string().optional(),
     description: z.string(),
-    featured: z.boolean().optional(),
-    github: z.string().url().optional(),
-    image: z.string().optional(),
+    featured: z
+      .object({
+        subject: z.string(),
+        links: z.record(z.string(), z.string().url()),
+      })
+      .optional(),
+    github: z.string().url(),
+    order: z.number(),
     showStars: z.boolean().optional(),
     tags: z.array(z.string()),
     title: z.string(),

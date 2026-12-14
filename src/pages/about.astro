@@ -1,151 +1,217 @@
 ---
-import Icon from "@/src/components/Icon.astro";
-import BaseLayout from "@/src/layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
 import { getAllExperience } from "@/lib/get-all-experience";
 import { getSiteContent } from "@/lib/get-site-content";
-import { pageSeo } from "@/lib/seo";
-import { type Appearance, personConfig } from "@/lib/site-config";
 import { renderMarkdown } from "@/lib/render-markdown";
+import { pageSeo } from "@/lib/seo";
+import { personConfig } from "@/lib/site-config";
 import { formatDate } from "@/lib/utils/format-date";
+import conference from "@/src/assets/conference.jpeg";
+import Icon from "@/src/components/Icon.astro";
+import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-const [about, experience] = await Promise.all([
-  getSiteContent("about"),
-  getAllExperience(),
-]);
-
-const appearances = ([...(personConfig.appearances ?? [])] as Appearance[]).sort(
-  (a, b) => (b.date ?? "").localeCompare(a.date ?? "")
+const [about, roles] = await Promise.all([getSiteContent("about"), getAllExperience()]);
+const appearances = personConfig.appearances.toSorted(
+  (a, b) => Number(b.type === "talk") - Number(a.type === "talk") || b.date.localeCompare(a.date)
 );
-
-function appearanceIcon(type: Appearance["type"]) {
-  return type === "judge" ? "scales" : "mic";
-}
 ---
 
-<BaseLayout
-  title={pageSeo.about.title}
-  description={pageSeo.about.description}
->
-  <header class="space-y-2">
-    <h2 class="font-bold text-3xl tracking-tight">About</h2>
-  </header>
+<SiteLayout {...pageSeo.about} heading={about.title}>
+  <div class="intro" set:html={renderMarkdown(about.content)} />
 
-  {
-    about ? (
-      <div
-        class="markdown-content max-w-prose text-foreground leading-relaxed [&>p]:mb-4"
-        set:html={renderMarkdown(about.content)}
+  <section id="speaking">
+    <h2>Speaking and judging</h2>
+    <div class="events">
+      <Image
+        src={conference}
+        width={800}
+        loading="eager"
+        format="webp"
+        quality={88}
+        alt="Kaylee speaking at the Next.js Conf London Watch Party"
       />
-    ) : null
-  }
-
-  <section class="space-y-1">
-    <h3 class="mb-3 font-semibold text-muted-foreground text-sm uppercase tracking-wide">
-      Experience
-    </h3>
-    <div class="divide-y divide-border">
-      {
-        experience.map((role) => (
-          <article class="flex gap-4 py-5 first:pt-0">
-            <img
-              alt={role.company}
-              class="mt-0.5 size-8 shrink-0 rounded-sm object-contain"
-              height="32"
-              src={role.logo}
-              width="32"
-            />
-            <div class="flex flex-col gap-1">
-              <div class="flex flex-col gap-0.5">
-                <p class="font-semibold leading-tight">{role.role}</p>
-                <div class="flex items-center gap-2 text-muted-foreground text-sm">
-                  {role.url ? (
-                    <a
-                      class="hover:text-primary hover:underline"
-                      href={role.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {role.company}
-                    </a>
-                  ) : (
-                    <span>{role.company}</span>
-                  )}
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {formatDate(role.startDate)} -{" "}
-                    {role.endDate ? formatDate(role.endDate) : "Present"}
-                  </span>
-                </div>
-              </div>
-              <p class="max-w-prose text-foreground text-sm">
-                {role.description}
-              </p>
-            </div>
-          </article>
-        ))
-      }
+      <div class="appearances">
+        {appearances.map((item) => (
+          <a href={item.url ?? item.eventUrl}>
+            <strong>
+              {item.type === "talk" ? item.title : item.event} <Icon name="arrow-up-right" />
+            </strong>
+            <span>
+              {item.type === "talk" ? item.event : item.title}
+              {item.type !== "talk" && (
+                <>
+                  {" "}
+                  · <time datetime={item.date}>{formatDate(item.date)}</time>
+                </>
+              )}
+            </span>
+          </a>
+        ))}
+      </div>
     </div>
+    <p class="availability">
+      {personConfig.speaking} <a href="/connect">Get in touch</a>.
+    </p>
   </section>
 
-  {
-    appearances.length ? (
-      <section class="space-y-1">
-        <h3 class="mb-3 font-semibold text-muted-foreground text-sm uppercase tracking-wide">
-          Appearances
-        </h3>
-        <div class="divide-y divide-border">
-          {appearances.map((appearance) => (
-            <article class="flex gap-4 py-5 first:pt-0">
-              <Icon
-                class="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                name={appearanceIcon(appearance.type)}
-              />
-              <div class="flex flex-col gap-1">
-                {appearance.url ? (
-                  <a
-                    class="group flex items-center gap-1.5 font-semibold leading-tight text-foreground hover:text-primary"
-                    href={appearance.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <span class="group-hover:underline">{appearance.title}</span>
-                    <Icon
-                      class="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary"
-                      name="external-link"
-                    />
-                  </a>
-                ) : (
-                  <p class="font-semibold leading-tight text-foreground">
-                    {appearance.title}
-                  </p>
-                )}
-                <div class="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
-                  {appearance.eventUrl ? (
-                    <a
-                      class="hover:text-primary hover:underline"
-                      href={appearance.eventUrl}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {appearance.event}
-                    </a>
-                  ) : (
-                    <span>{appearance.event}</span>
-                  )}
-                  {appearance.date ? (
-                    <Fragment>
-                      <span aria-hidden="true">·</span>
-                      <span>{formatDate(appearance.date, "MMM D, YYYY")}</span>
-                    </Fragment>
-                  ) : null}
-                </div>
-              </div>
-            </article>
-          ))}
+  <section>
+    <h2>Experience</h2>
+    {roles.map((role) => (
+      <article>
+        <div class="job">
+          <h3>
+            {role.company} <span>{role.role}</span>
+          </h3>
+          <div class="dates">
+            <time datetime={role.startDate}>{formatDate(role.startDate)}</time>
+            to{" "}
+            {role.endDate ? (
+              <time datetime={role.endDate}>{formatDate(role.endDate)}</time>
+            ) : (
+              "present"
+            )}
+          </div>
         </div>
-      </section>
-    ) : null
+        <Fragment set:html={renderMarkdown(role.description)} />
+      </article>
+    ))}
+  </section>
+</SiteLayout>
+
+<style>
+  .intro {
+    font-size: 1.08rem;
   }
-</BaseLayout>
+  .intro :global(p + p) {
+    margin-top: 0.8em;
+  }
+  section {
+    margin-top: 32px;
+  }
+  h2 {
+    margin-bottom: 14px;
+  }
+  .availability {
+    margin-top: 16px;
+  }
+  .availability a,
+  article :global(p a) {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .events {
+    display: grid;
+    grid-template-columns: minmax(0, 42%) 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 1.42;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  .appearances a {
+    display: grid;
+    gap: 5px;
+    min-height: 44px;
+  }
+  .appearances :is(strong, span) {
+    text-wrap: balance;
+  }
+  .appearances a + a {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: var(--rule) solid var(--border);
+  }
+  strong,
+  h3 {
+    font-size: 1.07rem;
+    font-weight: 710;
+    letter-spacing: -0.016em;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  strong :global(svg) {
+    display: inline;
+    vertical-align: -0.11em;
+    color: var(--muted-foreground);
+  }
+  span,
+  .dates {
+    color: var(--muted-foreground);
+    font-size: 0.93rem;
+    line-height: 1.42;
+  }
+  article {
+    border-top: var(--rule) solid var(--border);
+    padding-block: 16px;
+  }
+  article:last-child {
+    padding-bottom: 0;
+  }
+  .job {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 6px;
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  h3 span {
+    font-weight: 530;
+    letter-spacing: 0;
+  }
+  .dates {
+    display: flex;
+    gap: 0.28em;
+  }
+  @media (max-width: 970px) and (min-width: 806px), (max-width: 600px) {
+    .events {
+      gap: 18px;
+    }
+    .appearances a + a {
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+    strong {
+      font-size: 1rem;
+    }
+    img {
+      aspect-ratio: 1.12;
+      object-position: 37% center;
+    }
+  }
+  @media (max-width: 805px) {
+    .intro {
+      font-size: 1rem;
+    }
+    section {
+      margin-top: 26px;
+    }
+  }
+  @media (max-width: 525px) {
+    .events {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    img {
+      aspect-ratio: 1.9;
+      object-position: center 53%;
+    }
+    .dates {
+      font-size: 0.86rem;
+    }
+    .job {
+      flex-direction: column;
+    }
+  }
+</style>

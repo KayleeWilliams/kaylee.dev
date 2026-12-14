@@ -1,7 +1,9 @@
 ---
-import BaseLayout from "@/src/layouts/BaseLayout.astro";
 import { getBlogPosts, type BlogPost } from "@/lib/get-blog-posts";
 import { renderRichMarkdown } from "@/lib/rich-markdown";
+import { personConfig } from "@/lib/site-config";
+import Icon from "@/src/components/Icon.astro";
+import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
 
@@ -13,55 +15,114 @@ export async function getStaticPaths() {
 type Props = { post: BlogPost };
 
 const { post } = Astro.props;
+const { title, description, tags, publishedAt, updatedAt } = post.data;
 const html = await renderRichMarkdown(post.body ?? "");
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
+  timeZone: "UTC",
 });
 ---
 
-<BaseLayout
-  title={`${post.data.title} | Kaylee Williams`}
-  description={post.data.description}
->
+<SiteLayout title={`${title} | ${personConfig.name}`} description={description} article>
   <article>
-    <a
-      class="mb-7 inline-flex items-center gap-1.5 rounded-md text-muted-foreground text-sm transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-      href="/blog"
-    >
-      <span aria-hidden="true">←</span>
-      All posts
-    </a>
-
-    <header class="mb-9 space-y-4 border-b border-border pb-7">
-      <h1 class="font-bold text-3xl tracking-tight sm:text-4xl">{post.data.title}</h1>
-      <p class="max-w-prose text-lg text-muted-foreground">
-        {post.data.description}
-      </p>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground text-sm">
-        <time datetime={post.data.publishedAt.toISOString()}>
-          {dateFormat.format(post.data.publishedAt)}
-        </time>
-        {
-          post.data.updatedAt ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>Updated {dateFormat.format(post.data.updatedAt)}</span>
-            </>
-          ) : null
-        }
-        {
-          post.data.tags.length > 0 ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{post.data.tags.join(" · ")}</span>
-            </>
-          ) : null
-        }
+    <header>
+      <div class="byline">
+        <a href="/blog">
+          <Icon name="arrow-left" /> All writing
+        </a>
+        <time datetime={publishedAt.toISOString()}>{dateFormat.format(publishedAt)}</time>
       </div>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      {(updatedAt || tags.length > 0) && (
+        <div class="meta">
+          {updatedAt && (
+            <time datetime={updatedAt.toISOString()}>Updated {dateFormat.format(updatedAt)}</time>
+          )}
+          {tags.length > 0 && <span>{tags.join(" · ")}</span>}
+        </div>
+      )}
     </header>
-
     <div class="blog-prose" set:html={html} />
+    <footer>
+      <a href="/blog">
+        <Icon name="arrow-left" /> All writing
+      </a>
+      <a href="/connect">
+        Get in touch <Icon name="arrow-right" />
+      </a>
+    </footer>
   </article>
-</BaseLayout>
+</SiteLayout>
+
+<style>
+  .byline,
+  .meta,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 18px;
+    flex-wrap: wrap;
+    color: var(--muted-foreground);
+    font-size: 0.93rem;
+  }
+  a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 620;
+  }
+  h1 {
+    margin-block: 12px;
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
+    font-weight: 760;
+    line-height: 1.17;
+    letter-spacing: -0.045em;
+  }
+  header {
+    border-bottom: var(--rule) solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 26px;
+  }
+  header p {
+    font-size: 1.12rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+    color: var(--muted-foreground);
+  }
+  .meta {
+    font-size: 0.875rem;
+    margin-top: 14px;
+  }
+  .blog-prose :global(p) {
+    max-width: none;
+    line-height: inherit;
+  }
+  .blog-prose :global(pre:has(code.language-text)) {
+    white-space: pre-wrap;
+  }
+  footer {
+    border-top: var(--rule) solid var(--border);
+    padding-top: 12px;
+    margin-top: 36px;
+  }
+  @media (max-width: 540px) {
+    .byline {
+      font-size: 0.875rem;
+    }
+    header p {
+      font-size: 1.04rem;
+    }
+    header {
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin-top: 8px;
+    }
+  }
+</style>

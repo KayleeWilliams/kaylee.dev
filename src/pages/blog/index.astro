@@ -1,102 +1,163 @@
 ---
-import { getImage } from "astro:assets";
-import inthLogo from "@/src/assets/inth.png";
-import BaseLayout from "@/src/layouts/BaseLayout.astro";
-import Icon from "@/src/components/Icon.astro";
 import { getBlogListing } from "@/lib/get-blog-posts";
 import { pageSeo } from "@/lib/seo";
 import { withUtm } from "@/lib/utils/utm";
+import Icon from "@/src/components/Icon.astro";
+import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
 
 const posts = await getBlogListing();
-// 2x the 16px it renders at, so the mark stays crisp on retina screens.
-const inthIcon = await getImage({
-  src: inthLogo,
-  width: 32,
-  height: 32,
-  format: "webp",
-  quality: 90,
-});
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
 });
+const sources = ["All posts", "Personal", "Inth"];
+const hasBothSources = posts.some((post) => post.source) && posts.some((post) => !post.source);
 ---
 
-<BaseLayout title={pageSeo.blog.title} description={pageSeo.blog.description}>
-  <header class="space-y-2">
-    <h2 class="font-bold text-3xl tracking-tight">Blog</h2>
-    <p class="max-w-prose text-muted-foreground">
-      Notes on compliance, developer tools, and the small decisions that make software
-      hold together.
+<SiteLayout {...pageSeo.blog} heading="Writing">
+  {hasBothSources && (
+    <fieldset>
+      <legend class="sr-only">Filter writing by publication</legend>
+      {sources.map((source, index) => (
+        <label>
+          <input
+            class="sr-only"
+            type="radio"
+            name="publication"
+            value={source}
+            checked={index === 0}
+          />
+          {source}
+        </label>
+      ))}
+    </fieldset>
+  )}
+  {posts.length ? (
+    <ol aria-label="Published articles">
+      {posts.map((post) => (
+        <li data-source={post.source ?? "Personal"}>
+          <a
+            href={post.source ? withUtm(post.href, "blog") : post.href}
+            rel={post.source ? "noopener noreferrer" : undefined}
+            target={post.source ? "_blank" : undefined}
+          >
+            <time datetime={post.publishedAt.toISOString()}>
+              {dateFormat.format(post.publishedAt)}
+            </time>
+            <strong>{post.title}</strong>
+            <span>
+              {post.source}
+              <Icon name={post.source ? "arrow-up-right" : "arrow-right"} />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p>
+      No articles yet. <a href="/projects">Browse my projects</a>.
     </p>
-  </header>
+  )}
+</SiteLayout>
 
-  {
-    posts.length > 0 ? (
-      <ol class="divide-y divide-border" aria-label="Blog posts">
-        {posts.map((post) => (
-          <li class="py-5 first:pt-0">
-            <article class="flex flex-col gap-2">
-                <div class="flex items-baseline justify-between gap-4">
-                  <a
-                    class="group font-semibold text-foreground text-lg transition-colors duration-150 hover:text-primary"
-                    href={post.source ? withUtm(post.href, "blog") : post.href}
-                    rel={post.source ? "noopener noreferrer" : undefined}
-                    target={post.source ? "_blank" : undefined}
-                  >
-                    <span class="group-hover:underline">{post.title}</span>
-                    {post.source ? (
-                      <Icon
-                        class="ml-1 inline size-4 align-[-0.125em] text-muted-foreground"
-                        name="external-link"
-                      />
-                    ) : null}
-                  </a>
-                  <time
-                    class="shrink-0 text-muted-foreground text-sm tabular-nums"
-                    datetime={post.publishedAt.toISOString()}
-                  >
-                    {dateFormat.format(post.publishedAt)}
-                  </time>
-                </div>
-                <p class="max-w-prose text-muted-foreground text-sm">
-                  {post.description}
-                </p>
-                {post.source ? (
-                  <p class="flex items-center gap-1.5 text-muted-foreground text-xs">
-                    <img
-                      alt=""
-                      class="size-4 rounded-sm"
-                      decoding="async"
-                      height="16"
-                      loading="lazy"
-                      src={inthIcon.src}
-                      width="16"
-                    />
-                    {post.source}
-                  </p>
-                ) : post.tags.length > 0 ? (
-                  <ul
-                    class="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-xs"
-                    aria-label="Topics"
-                  >
-                    {post.tags.map((tag) => (
-                      <li>{tag}</li>
-                    ))}
-                  </ul>
-                ) : null}
-            </article>
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <div class="rounded-lg border border-dashed border-border px-6 py-10 text-center">
-        <p class="font-semibold">Nothing published yet.</p>
-        <p class="mt-1 text-muted-foreground text-sm">The drafts are behaving themselves.</p>
-      </div>
-    )
+<style>
+  fieldset {
+    display: flex;
+    gap: 24px;
+    margin-bottom: -1px;
   }
-</BaseLayout>
+  label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 0.94rem;
+    font-weight: 620;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    border-bottom: 2px solid transparent;
+    transition: color 150ms ease-out;
+  }
+  input {
+    font-size: 1rem;
+  }
+  label:has(:checked) {
+    color: var(--primary);
+    border-color: currentColor;
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  fieldset:has([value="Personal"]:checked) ~ ol [data-source="Inth"],
+  fieldset:has([value="Inth"]:checked) ~ ol [data-source="Personal"] {
+    display: none;
+  }
+  ol {
+    border-bottom: var(--rule) solid var(--border);
+  }
+  li {
+    border-top: var(--rule) solid var(--border);
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) 3.6rem;
+    gap: 20px;
+    align-items: baseline;
+    padding-block: 18px;
+  }
+  strong {
+    font-size: 1.07rem;
+    font-weight: 690;
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  time,
+  span {
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    justify-self: end;
+  }
+  [data-source="Personal"] span {
+    color: var(--primary);
+    align-self: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover span,
+    label:hover {
+      color: var(--primary);
+    }
+  }
+  @media (max-width: 545px), (min-width: 806px) and (max-width: 890px) {
+    li a {
+      grid-template-columns: 1fr auto;
+      gap: 5px 16px;
+      padding-block: 15px;
+    }
+    time,
+    span {
+      font-size: 0.86rem;
+    }
+    strong {
+      grid-column: 1 / -1;
+      font-size: 1.02rem;
+    }
+    span {
+      grid-area: 1 / 2;
+    }
+  }
+</style>

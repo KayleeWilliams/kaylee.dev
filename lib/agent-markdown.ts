@@ -4,7 +4,7 @@ import { getBlogListing, getBlogPosts } from "@/lib/get-blog-posts";
 import { getSiteContent } from "@/lib/get-site-content";
 import { renderPortfolioMarkdown } from "@/lib/render-portfolio-markdown";
 import { pageSeo, type SeoKey } from "@/lib/seo";
-import { type Appearance, personConfig, socialConfig } from "@/lib/site-config";
+import { inthUrl, personConfig, socialConfig } from "@/lib/site-config";
 import { formatDate } from "@/lib/utils/format-date";
 
 export type PageKey = SeoKey;
@@ -15,6 +15,7 @@ const PAGE_PATHS: Record<PageKey, { path: string; mdPath: string }> = {
   projects: { path: "/projects", mdPath: "/projects.md" },
   blog: { path: "/blog", mdPath: "/blog.md" },
   connect: { path: "/connect", mdPath: "/connect.md" },
+  share: { path: "/connect/share", mdPath: "/connect/share.md" },
 };
 
 const TRAILING_SLASHES_REGEX = /\/+$/;
@@ -38,8 +39,8 @@ function frontmatter(
 ): string {
   return [
     "---",
-    `title: "${title}"`,
-    `description: "${description}"`,
+    `title: ${JSON.stringify(title)}`,
+    `description: ${JSON.stringify(description)}`,
     `canonical_url: "${canonicalUrl}"`,
     `last_updated: "${dateModified}"`,
     "---",
@@ -60,14 +61,27 @@ async function aboutBody(): Promise<string> {
     getSiteContent("about"),
     getAllExperience(),
   ]);
-  const appearances = (
-    [...(personConfig.appearances ?? [])] as Appearance[]
-  ).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-
-  const lines: string[] = ["# About", ""];
-  if (about) {
-    lines.push(about.content.trim(), "");
+  const lines = [
+    "# About",
+    "",
+    about.content,
+    "",
+    "## Speaking and judging",
+    "",
+  ];
+  for (const item of personConfig.appearances) {
+    lines.push(
+      `### ${item.title}`,
+      "",
+      `- [${item.event}](${item.eventUrl}) · ${formatDate(item.date, "D MMMM YYYY")}`,
+      ...(item.url ? [`- ${item.url}`] : []),
+      ""
+    );
   }
+  lines.push(
+    `${personConfig.speaking} [Get in touch](${personConfig.siteUrl}/connect).`,
+    ""
+  );
 
   lines.push("## Experience", "");
   for (const role of experience) {
@@ -81,37 +95,28 @@ async function aboutBody(): Promise<string> {
     );
   }
 
-  if (appearances.length > 0) {
-    lines.push("## Appearances", "");
-    for (const item of appearances) {
-      lines.push(
-        `### ${item.title}`,
-        "",
-        `- ${item.event}${item.date ? ` · ${formatDate(item.date, "MMM D, YYYY")}` : ""}`,
-        ...(item.url ? [`- ${item.url}`] : []),
-        ...(item.eventUrl ? [`- ${item.eventUrl}`] : []),
-        ""
-      );
-    }
-  }
-
   return lines.join("\n").trimEnd();
 }
 
 async function projectsBody(): Promise<string> {
   const projects = await getAllProjects({ includeStars: true });
-  const active = projects
-    .filter((project) => project.active)
-    .sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0));
-
   const lines: string[] = ["# Projects", ""];
-  for (const project of active) {
+  for (const project of projects) {
     lines.push(
-      `### ${project.title}`,
+      `## ${project.title}`,
       "",
-      `- ${project.description}`,
+      project.content.trim() || project.description,
+      "",
+      ...(project.slug === "c15t"
+        ? [
+            "In v3, Next.js reads the consent rules from a local manifest. I tested an edge cache first, but Next.js still had to wait for a network response.",
+            "",
+            `[How I tested the alternatives](${personConfig.siteUrl}/blog/code-doesnt-have-to-ship.md)`,
+            "",
+          ]
+        : []),
       ...(project.url ? [`- ${project.url}`] : []),
-      ...(project.github ? [`- ${project.github}`] : []),
+      `- ${project.github}`,
       ...(project.stars
         ? [`- ${project.stars.toLocaleString()} GitHub stars`]
         : []),
@@ -128,7 +133,7 @@ function connectBody(): string {
   const lines: string[] = [
     "# Connect",
     "",
-    `Ways to reach ${personConfig.name}:`,
+    `For [speaking invitations](${personConfig.siteUrl}/about#speaking), please include the date, location and who the talk is for.`,
     "",
   ];
   for (const social of socialConfig) {
@@ -136,25 +141,26 @@ function connectBody(): string {
   }
   lines.push(
     "",
-    "## Explore",
+    "## Work",
     "",
     `- Portfolio: ${personConfig.siteUrl}`,
-    "- Inth: https://inth.com",
-    `- c15t: ${personConfig.primaryProjectUrl}`
+    `- Inth: ${inthUrl}`,
+    `- c15t: ${personConfig.primaryProjectUrl}`,
+    `- [Show QR code](${personConfig.siteUrl}/connect/share)`
   );
   return lines.join("\n").trimEnd();
 }
 
 async function blogBody(base: string): Promise<string> {
   const posts = await getBlogListing();
-  const lines = ["# Blog", ""];
+  const lines = ["# Writing", ""];
   for (const post of posts) {
     lines.push(
       `## [${post.title}](${new URL(post.markdownHref, base).href})`,
       "",
-      post.source
-        ? `${post.description} (On the ${post.source} blog.)`
-        : post.description,
+      post.description,
+      "",
+      `${post.publishedAt.toISOString().slice(0, 10)} · ${post.source ?? "Personal"}`,
       ""
     );
   }
@@ -179,6 +185,8 @@ export async function renderPageMarkdown(
     body = await projectsBody();
   } else if (key === "blog") {
     body = await blogBody(base);
+  } else if (key === "share") {
+    body = `# Connect with ${personConfig.name}\n\nThe QR code opens [${personConfig.siteUrl}/connect](${personConfig.siteUrl}/connect).`;
   } else {
     body = connectBody();
   }
@@ -197,7 +205,7 @@ export function renderNotFoundMarkdown(baseUrl: string): string {
     `- [Home](${base}/): [markdown](${base}/index.md)`,
     `- [About](${base}/about): [markdown](${base}/about.md)`,
     `- [Projects](${base}/projects): [markdown](${base}/projects.md)`,
-    `- [Blog](${base}/blog): [markdown](${base}/blog.md)`,
+    `- [Writing](${base}/blog): [markdown](${base}/blog.md)`,
     `- [Connect](${base}/connect): [markdown](${base}/connect.md)`,
     "",
     `See [the full sitemap](${base}/sitemap.md).`,
@@ -210,26 +218,33 @@ export function renderLlmsIndex(baseUrl: string): string {
   return `${[
     `# ${personConfig.name}`,
     "",
-    "> Founding engineer at Inth (YC P26) and co-author of c15t. She builds the open-source compliance stack: c15t for consent, DSAR for data rights, Cookiebench for performance, and Leadtype for agent-readable docs. Compliance belongs in code.",
+    `> ${personConfig.description}`,
     "",
     "## Pages",
     "",
     `- [Home](${base}/index.md): Overview, current work, and selected projects`,
-    `- [About](${base}/about.md): Bio, experience, and appearances`,
-    `- [Projects](${base}/projects.md): Open-source work, including c15t, Cookiebench, DSAR, Leadtype, and Joyful`,
-    `- [Blog](${base}/blog.md): Notes on compliance, developer tooling, and software craft`,
+    `- [About](${base}/about.md): Experience, past talks and speaking invitations`,
+    `- [Projects](${base}/projects.md): Inth SDK, c15t, CookieBench, Ender Chest, Leadtype and Joyful`,
+    `- [Writing](${base}/blog.md): Personal essays and Inth engineering posts`,
     `- [Connect](${base}/connect.md): Social and contact links`,
     "",
     "## More",
     "",
-    `- [Full profile](${base}/llms-full.txt): Everything inlined, including live OSS activity`,
+    `- [Full profile](${base}/llms-full.txt): Profile, work, speaking, projects, writing and contact links`,
     `- [Sitemap](${base}/sitemap.md)`,
   ].join("\n")}\n`;
 }
 
 /** llms-full.txt — the entire profile inlined. */
 export async function renderLlmsFull(): Promise<string> {
-  return await renderPortfolioMarkdown();
+  const sections = await Promise.all([
+    renderPortfolioMarkdown(),
+    aboutBody(),
+    projectsBody(),
+    blogBody(personConfig.siteUrl),
+    connectBody(),
+  ]);
+  return sections.join("\n\n").concat("\n");
 }
 
 /** sitemap.md — Markdown sitemap mirroring the site hierarchy. */
@@ -251,8 +266,9 @@ export async function renderSitemapMarkdown(baseUrl: string): Promise<string> {
     `- [Home](${base}/): [markdown](${base}/index.md)`,
     `- [About](${base}/about): [markdown](${base}/about.md)`,
     `- [Projects](${base}/projects): [markdown](${base}/projects.md)`,
-    `- [Blog](${base}/blog): [markdown](${base}/blog.md)`,
+    `- [Writing](${base}/blog): [markdown](${base}/blog.md)`,
     `- [Connect](${base}/connect): [markdown](${base}/connect.md)`,
+    `- [Share contact links](${base}/connect/share): [markdown](${base}/connect/share.md)`,
     `- [Records](${base}/records): [markdown](${base}/records.md)`,
     ...posts.map(
       (post) =>

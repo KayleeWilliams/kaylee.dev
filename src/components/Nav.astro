@@ -1,40 +1,14 @@
 ---
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
-  { href: "/blog", label: "Blog" },
-  { href: "/connect", label: "Connect" },
-];
-
-function isActive(href: string): boolean {
-  if (href === "/") {
-    return path === "/";
-  }
-  return path === href || path.startsWith(`${href}/`);
-}
+import { primaryLinks } from "@/lib/site-config";
 ---
 
-<nav aria-label="Primary" class="flex min-w-0 items-center gap-0.5 sm:gap-1">
-  {
-    links.map((link) => {
-      const active = isActive(link.href);
-      return (
-        <a
-          aria-current={active ? "page" : undefined}
-          class:list={[
-            "rounded-md px-2 py-1.5 font-medium text-sm transition-colors duration-150 sm:px-3",
-            active
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          ]}
-          href={link.href}
-        >
-          {link.label}
-        </a>
-      );
-    })
-  }
+<nav aria-label="Primary" class="flex min-w-0 flex-1 flex-wrap items-center justify-between">
+  {primaryLinks.map((link) => (
+    <a
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-0.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground sm:px-2"
+      href={link.href}
+    >
+      {link.label}
+    </a>
+  ))}
 </nav>
