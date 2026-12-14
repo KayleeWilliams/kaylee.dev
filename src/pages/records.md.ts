@@ -49,7 +49,7 @@ export async function GET({ url }: APIContext): Promise<Response> {
     "---",
     `title: "${recordsSeo.title}"`,
     `description: "${recordsSeo.description}"`,
-    `canonical_url: "${base}/records.md"`,
+    `canonical_url: "${base}/records"`,
     `last_updated: "${new Date().toISOString()}"`,
     "---",
     "",
@@ -87,6 +87,6 @@ export async function GET({ url }: APIContext): Promise<Response> {
 
   return markdownResponse(`${lines.join("\n").trimEnd()}\n`, {
     base: url.origin,
-    canonicalPath: "/records.md",
+    canonicalPath: "/records",
   });
 }

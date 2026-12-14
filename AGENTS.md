@@ -15,11 +15,11 @@ Personal site for Kaylee Williams — [kaylee.dev](https://www.kaylee.dev). Astr
 
 Anyone landing here should leave able to say what Kaylee builds, see proof she's good at it, and remember the site as distinctly hers. The audience is peer engineers evaluating her craft or c15t, recruiters sizing up scope, founders in the privacy/consent space, and AI agents summarizing "who is Kaylee Williams". Visitors skim fast: the first screen must land identity, credibility, and personality at a glance.
 
-Her positioning: founding engineer at Inth (YC P26) building **the open-source compliance stack** — c15t (consent) → DSAR (data rights) → Cookiebench (performance) → Leadtype (agent docs). These are one thesis ("compliance belongs in code"), not five disconnected projects. Copy should always connect them causally.
+Kaylee is a **founding engineer at Inth (YC P26)** and co-author of c15t. Explain how she builds the web and mobile consent SDKs and the tools that trace changes in personal data handling in code and in production. Show the engineering decisions behind that work.
 
 ## Voice
 
-Precise, playful, design-minded. Clean and self-assured — the work and the metrics carry the weight, adjectives don't. One or two genuine winks per page, never a stream of them. Confident, not loud. Warm, not corporate.
+Precise, understated, design-minded. Clean and self-assured — the work and the metrics carry the weight, adjectives don't. One or two genuine winks per page, never a stream of them. Confident, not loud. Warm, not corporate.
 
 For any copy or content change, follow the writing skill at `.claude/skills/writing/SKILL.md` — it has the editorial method, the banned-phrase list, and the map of which file renders where.
 
@@ -32,14 +32,15 @@ For any copy or content change, follow the writing skill at `.claude/skills/writ
 
 ## Design principles
 
-1. **Show, don't announce.** Personality comes through specific, earned details (the cat reveal, the records crate, a real `console.log` in devtools), never labels that declare "I'm quirky."
+1. **Show, don't announce.** Personality comes through specific, earned details (the GitHub waveform, the c15t diagram, the story behind Ender Chest), never labels that declare "I'm quirky."
 2. **Practice what you preach.** She builds privacy/consent infrastructure; the site runs privacy-first, needs no cookie banner, and is fast. The site is proof of the work.
-3. **Let the work carry the weight.** Real evidence (stars, downloads, shipped products, live OSS activity, talks) over adjectives.
+3. **Let the work carry the weight.** Real evidence (stars, downloads, shipped products, GitHub contributions, talks) over adjectives.
 4. **Earned whimsy only.** One or two delightful moments executed excellently beat scattershot quirk.
 5. **Accessibility:** WCAG 2.1 AA. Purple accent must stay legible in both themes; respect `prefers-color-scheme` and `prefers-reduced-motion`; keyboard-navigable controls with visible focus states.
 
 ## Layout decisions already made (don't relitigate)
 
-- Homepage main column is c15t card (Hero) → Stats → contribution graph. A personal-lead paragraph was tried and reverted; name/title stay in the sidebar only.
+- The Index homepage leads with privacy engineering at Inth, expandable open-source projects and c15t metrics. Only the homepage has the GitHub waveform. Keep the portrait square at every width.
+- The main navigation has About, Projects, Writing and Connect. Speaking links to `/about#speaking`. Keep `/records` separate.
 - Experience detail pages are retired (`/experience/*` 301s to `/about`); experience content renders on `/about` and in the agent markdown mirrors.
 - Every HTML page has a markdown mirror (`*.md.ts`) plus `llms.txt` / `llms-full.txt` for agents. Content edits flow into these automatically — but check the mirrors when adding new content types.

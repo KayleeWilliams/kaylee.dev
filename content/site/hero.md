@@ -1,14 +1,8 @@
 ---
-title: "c15t"
-description: "Open-source consent infrastructure you ship in your bundle and style with your own components."
-github: "https://github.com/c15t/c15t"
-npmPackage: "c15t"
-projectUrl: "https://c15t.com"
-statsUrl: "https://c15t.com/stats"
-docsUrl: "https://c15t.com/docs"
-currentWork:
-  - "Founding Engineer at [Inth](https://inth.com)"
-  - "YC P26"
-  - "Co-author of [c15t](https://c15t.com)"
-  - "Building consent infrastructure that ships with product code instead of through a third-party script"
+title: "Privacy engineering"
 ---
+At Inth, I design and build the systems that enforce consent and detect changes in how software collects and shares personal data.
+
+Our [web and mobile SDKs](https://inth.com/docs/sdk) apply regional consent policies. [Code Audit](https://inth.com/platform/code-audit) traces new data flows to specific lines in a pull request. In production, [Website Audit](https://inth.com/platform/website-audit) records what browsers send to third parties across regions and consent states.
+
+Engineering and privacy teams use [Inth Agent](https://inth.com/platform/agent) to review that evidence against their own policies and regulatory guidance.

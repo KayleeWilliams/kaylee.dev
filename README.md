@@ -1,6 +1,6 @@
 # kaylee.dev
 
-The source for [Kaylee Williams' personal site](https://www.kaylee.dev). I'm a founding engineer at [Inth](https://inth.com), part of YC P26. I also co-author [c15t](https://c15t.com), the open-source consent layer.
+The source for [Kaylee Williams' personal site](https://www.kaylee.dev). I'm a founding engineer at [Inth](https://inth.com), part of YC P26. I build consent SDKs and tools that audit how software handles personal data. I co-authored [c15t](https://c15t.com).
 
 [![kaylee.dev](https://shieldcn.dev/badge/kaylee.dev-live-7c3aed.svg)](https://www.kaylee.dev)
 [![GitHub](https://shieldcn.dev/badge/GitHub-KayleeWilliams-181717.svg?logo=github)](https://github.com/KayleeWilliams)
@@ -11,7 +11,7 @@ The live site shows what I build. This README explains how the site itself works
 
 ## How it works
 
-- The site sets no tracking cookies, so it needs no cookie banner. If it did, it would use c15t.
+- The site sets no tracking cookies, so it needs no cookie banner.
 - Astro renders every page. Svelte only hydrates the record crate on `/records`.
 - Data from GitHub, npm, and Discogs comes from their APIs. Checked-in snapshots take over when a token is missing or an API is unavailable.
 - The main pages have Markdown mirrors. `/llms.txt` and `/llms-full.txt` index that content for agents.
@@ -54,7 +54,7 @@ Both variables are optional. Without them, the data loaders use the checked-in s
 
 | Variable | Used for |
 | --- | --- |
-| `GH_TOKEN` or `GITHUB_TOKEN` | Higher GitHub API rate limits for OSS activity, stars, and the contribution graph. |
+| `GH_TOKEN` or `GITHUB_TOKEN` | Higher GitHub API rate limits for repository stars. |
 | `DISCOGS_TOKEN` | A higher Discogs rate limit and access to the private record collection on `/records`. |
 
 For local development, add them to the gitignored `.env` file. In production, set them as Vercel project environment variables.
@@ -69,7 +69,7 @@ content/          Markdown and JSON content collections
 lib/              API clients, caching, Markdown helpers, and SEO
 src/
   components/     Astro UI and the Svelte record crate
-  layouts/        BaseLayout
+  layouts/        BaseLayout and SiteLayout
   pages/          Routes, Markdown mirrors, and agent endpoints
   styles/         Global CSS and Tailwind layer
 public/           Static assets and AGENTS.md
@@ -80,9 +80,11 @@ bench/            Isolated Lighthouse benchmark runner
 
 | Route | Page |
 | --- | --- |
-| `/` | Home with current work, OSS activity, and stats |
-| `/about` | About |
-| `/projects` | Featured projects |
+| `/` | Privacy engineering, open source and the GitHub contribution waveform |
+| `/about` | Speaking, judging and experience |
+| `/projects` | Featured projects and the c15t request diagram |
+| `/blog` | Personal writing and engineering posts for Inth |
+| `/blog/[slug]` | Individual articles |
 | `/experience/[slug]` | Permanent redirect to `/about` |
 | `/connect` | Contact links. `/contact` redirects here. |
 | `/connect/share` | Shareable QR code |
@@ -93,16 +95,16 @@ bench/            Isolated Lighthouse benchmark runner
 The site publishes its page copy as Markdown for LLMs and answer engines. [`public/AGENTS.md`](public/AGENTS.md) tells agents where to start.
 
 - `/llms.txt`: concise index in the [llmstxt.org](https://llmstxt.org) format.
-- `/llms-full.txt`: the full profile, including live OSS activity.
-- `/index.md`, `/about.md`, `/projects.md`, and `/connect.md`: mirrors of the main pages with YAML frontmatter.
+- `/llms-full.txt`: the full profile, projects, writing and contact links.
+- `/index.md`, `/about.md`, `/projects.md`, `/blog.md`, `/blog/[slug].md`, `/connect.md` and `/connect/share.md`: mirrors of the main pages with YAML frontmatter.
 - `/records.md`: the live Discogs collection in Markdown.
 - `/sitemap.xml` and `/sitemap.md`: site indexes for crawlers and agents.
 
-The four mirrored main pages return Markdown when a request sends `Accept: text/markdown` or uses a recognized crawler user agent.
+Each HTML page links to its Markdown copy.
 
 ```bash
 curl https://www.kaylee.dev/llms.txt
-curl -H "Accept: text/markdown" https://www.kaylee.dev/about
+curl https://www.kaylee.dev/about.md
 ```
 
 ## Performance

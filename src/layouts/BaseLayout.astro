@@ -1,8 +1,4 @@
 ---
-import Footer from "@/src/components/Footer.astro";
-import Header from "@/src/components/Header.astro";
-import OSSActivity from "@/src/components/OSSActivity.astro";
-import Profile from "@/src/components/Profile.astro";
 import { pageSeo } from "@/lib/seo";
 import { type Appearance, personConfig } from "@/lib/site-config";
 import VercelAnalytics from "@vercel/analytics/astro";
@@ -14,30 +10,21 @@ import "@/src/styles/globals.css";
 type Props = {
   title?: string;
   description?: string;
-  // "minimal" renders a single centered column with no sidebar, OSS graph, or
-  // nav — used by the Linktree-style /connect page. "immersive" keeps the nav
-  // and theme toggle but drops the sidebar so a full-width surface (the record
-  // crate) gets room to breathe.
-  variant?: "default" | "minimal" | "immersive";
+  variant?: "default" | "immersive";
+  article?: boolean;
 };
 
 const {
   title = pageSeo.home.title,
   description = pageSeo.home.description,
   variant = "default",
+  article = false,
 } = Astro.props;
-const ogImageUrl = new URL(
-  "/opengraph-image.png",
-  personConfig.siteUrl
-).toString();
-const originRoot = Astro.url.origin.replace(/\/+$/, "");
-const canonicalUrl = `${originRoot}${Astro.url.pathname}`;
+const ogImageUrl = new URL("/opengraph-image.png", personConfig.siteUrl).toString();
+const originRoot = personConfig.siteUrl;
 const trimmedPath = Astro.url.pathname.replace(/\/+$/, "");
+const canonicalUrl = `${originRoot}${trimmedPath || "/"}`;
 const markdownPath = trimmedPath === "" ? "/index.md" : `${trimmedPath}.md`;
-const githubUrl = personConfig.sameAs.find((url) =>
-  url.includes("github.com/")
-);
-const githubUsername = githubUrl?.split("/").at(-1) ?? "";
 
 // Low-traffic personal site: cache the HTML hard at the edge and lean on
 // stale-while-revalidate so every visitor gets an instant (possibly slightly
@@ -52,19 +39,23 @@ const appearances = (personConfig.appearances ?? []) as Appearance[];
 const talks = appearances.filter((appearance) => appearance.type === "talk");
 
 // Breadcrumb trail (Home > segment > …) for the BreadcrumbList node.
-const siteRoot = personConfig.siteUrl.replace(/\/$/, "");
 const crumbs = [{ name: "Home", item: `${originRoot}/` }];
 let crumbPath = originRoot;
 for (const segment of Astro.url.pathname.split("/").filter(Boolean)) {
   crumbPath += `/${segment}`;
   crumbs.push({
-    name: segment.charAt(0).toUpperCase() + segment.slice(1),
+    name:
+      segment === "blog"
+        ? "Writing"
+        : article
+          ? title
+          : segment.charAt(0).toUpperCase() + segment.slice(1),
     item: crumbPath,
   });
 }
 
-const personId = `${siteRoot}/#person`;
-const websiteId = `${siteRoot}/#website`;
+const personId = `${originRoot}/#person`;
+const websiteId = `${originRoot}/#website`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -134,12 +125,16 @@ const jsonLd = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta
       name="keywords"
-      content={`${personConfig.name}, founding engineer, c15t, consent management, open source, TypeScript`}
+      content={`${personConfig.name}, Inth, c15t, privacy engineering, consent SDKs, code audits, website audits`}
     />
     <meta name="author" content={personConfig.name} />
     <link rel="canonical" href={canonicalUrl} />
@@ -149,13 +144,17 @@ const jsonLd = {
       href={markdownPath}
       title="Markdown version of this page"
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? "article" : "website"} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={personConfig.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta
+      property="og:image:alt"
+      content={personConfig.name + ", founding engineer at Inth and co-author of c15t"}
+    />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -166,18 +165,25 @@ const jsonLd = {
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-nunito" preload />
-    <script
-      is:inline
-      set:html={`(()=>{const apply=()=>{try{const t=localStorage.getItem("theme");const d=t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch{}};apply();if(!window.__themeApplyBound){window.__themeApplyBound=true;document.addEventListener("astro:after-swap",apply)}})()`}
-    />
-    <script
-      is:inline
-      set:html={`console.log("%cconsole.log(\\"here?\\") Yep. You found it.","color:#8b5cf6;font-weight:700;font-size:13px");console.log("%cHi, I'm Kaylee. I build c15t: https://c15t.com","color:#a78bfa");console.log("%cP.S. The record crate lives at /records.","color:#a78bfa");`}
-    />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(jsonLd)}
-    />
+    <script is:inline>
+      (() => {
+        const scheme = matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = () => {
+          let preference;
+          try {
+            preference = localStorage.getItem("theme");
+          } catch {}
+          const dark = preference ? preference === "dark" : scheme.matches;
+          document.documentElement.classList.toggle("dark", dark);
+        };
+        applyTheme();
+        if (window.__themeApplyBound) return;
+        window.__themeApplyBound = true;
+        scheme.addEventListener("change", applyTheme);
+        document.addEventListener("astro:after-swap", applyTheme);
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script
       is:inline
       src="https://cdn.databuddy.cc/databuddy.js"
@@ -189,50 +195,14 @@ const jsonLd = {
     ></script>
     <ClientRouter />
   </head>
-  <body
-    class:list={[
-      "grid-background antialiased",
-      variant === "minimal" && "flex min-h-dvh flex-col",
-    ]}
-  >
-    {
-      variant === "minimal" ? (
-        <main class="flex flex-1 flex-col justify-center px-4 py-10">
-          <div class="mx-auto w-full max-w-md">
-            <slot />
-          </div>
-        </main>
-      ) : variant === "immersive" ? (
-        <div class="min-h-screen">
-          <div class="container mx-auto max-w-(--breakpoint-lg) px-4 py-8">
-            <slot />
-          </div>
-        </div>
-      ) : (
-        <div class="min-h-screen">
-          <div class="container mx-auto max-w-(--breakpoint-lg) px-4 py-8">
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-x-10">
-              <aside
-                class="contents md:col-span-1 md:block md:sticky md:top-8 md:self-start md:space-y-6"
-                transition:persist="sidebar"
-              >
-                <Profile />
-                {githubUsername ? (
-                  <div class="order-last md:order-none">
-                    <OSSActivity username={githubUsername} />
-                  </div>
-                ) : null}
-              </aside>
-              <main class="space-y-6 md:col-span-2">
-                <Header />
-                <slot />
-              </main>
-            </div>
-          </div>
-        </div>
-      )
-    }
-    <Footer />
+  <body class:list={["antialiased", variant === "immersive" ? "grid-background" : "site"]}>
+    {variant === "immersive" ? (
+      <div class="container mx-auto min-h-screen max-w-(--breakpoint-lg) px-4 py-8">
+        <slot />
+      </div>
+    ) : (
+      <slot />
+    )}
     <VercelAnalytics />
     <SpeedInsights />
   </body>

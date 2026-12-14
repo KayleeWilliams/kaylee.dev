@@ -1,20 +1,9 @@
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
 
-export interface SiteContentFrontmatter {
-  title?: string;
-}
-
-export async function getSiteContent<T = SiteContentFrontmatter>(
-  slug: string
-): Promise<({ slug: string; content: string } & T) | null> {
-  const entries = await getCollection("site");
-  const entry = entries.find((item) => item.id === slug);
-
-  return entry
-    ? {
-        slug,
-        content: entry.body ?? "",
-        ...(entry.data as T),
-      }
-    : null;
+export async function getSiteContent(slug: "about" | "hero" | "profile") {
+  const entry = await getEntry("site", slug);
+  if (!entry?.body) {
+    throw new Error(`Missing site copy in content/site/${slug}.md`);
+  }
+  return { title: entry.data.title, content: entry.body.trim() };
 }

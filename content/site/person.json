@@ -2,10 +2,10 @@
   "name": "Kaylee Williams",
   "headline": "Founding Engineer",
   "jobTitle": "Founding Engineer",
-  "tagline": "Founding engineer at Inth (YC P26) and co-author of c15t, building the open-source compliance stack.",
+  "tagline": "Founding engineer at Inth and co-author of c15t.",
   "bio": "Founding engineer at Inth (YC P26) and co-author of c15t.",
   "siteUrl": "https://www.kaylee.dev",
-  "description": "Founding engineer at Inth (YC P26) and co-author of c15t, building open-source tools for consent, data rights, performance, and agent-readable docs.",
+  "description": "Kaylee Williams is a founding engineer at Inth and co-author of c15t. She builds consent SDKs and tools that audit how software handles personal data.",
   "twitterHandle": "@kaylee_dev",
   "discogsUsername": "KayleeW1",
   "sameAs": [
@@ -32,5 +32,6 @@
     }
   ],
   "sourceRepo": "https://github.com/KayleeWilliams/Portfolio",
-  "primaryProjectUrl": "https://c15t.com"
+  "primaryProjectUrl": "https://c15t.com",
+  "speaking": "I'm open to speaking at conferences and meetups about privacy engineering, web performance and developer tooling."
 }

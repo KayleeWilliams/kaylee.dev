@@ -1,6 +1,6 @@
 ---
 role: "Full Stack Engineer"
-description: "A donation platform for nonprofits, with hosted donation portals and branded receipts."
+description: "I built donation portals that nonprofits could host on their own domains and migrated the dashboard from RedwoodJS to Next.js."
 logo: "/experience/everfund/logo.webp"
 company: "Everfund"
 startDate: "2023-06-01"

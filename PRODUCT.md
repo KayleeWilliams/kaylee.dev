@@ -10,11 +10,17 @@ Peer engineers evaluating Kaylee's craft or c15t, recruiters sizing up her scope
 
 ## Product Purpose
 
-Kaylee's personal site explains and demonstrates her work as a founding engineer at Inth building the open-source compliance stack: c15t for consent, DSAR for data rights, Cookiebench for performance, and Leadtype for agent-readable docs. Each surface should reinforce the thesis that compliance belongs in code.
+Kaylee is a founding engineer at Inth and co-author of c15t. Show how her work on consent SDKs connects to the systems that detect changes in what software collects and shares. Use the public code, benchmarks, writing and talks as evidence.
+
+## Design decisions
+
+Keep the Index layout. The square portrait, name and role sit beside the work on desktop and above it on mobile. The home page pairs an account of the work at Inth with three expandable projects. A full-width waveform shows 180 days of GitHub contributions.
+
+The old card grid buried the scope of the job. The single case study and the shorter introduction each left out too much of it. The music-themed header and Records links drew attention away from the engineering. Keep Records available at its own URL. Give speaking a link to the appearances on About.
 
 ## Brand Personality
 
-Precise, playful, and design-minded. The tone is clean, warm, and self-assured. Personality comes through specific earned details rather than labels or hype.
+Precise, understated and design-minded. The tone is clean, warm, and self-assured. Personality comes through specific earned details rather than labels or hype.
 
 ## Anti-references
 
@@ -25,7 +31,7 @@ Generic AI-generated portfolio templates, clones of burnedchris.com, try-hard qu
 1. Show, do not announce. Use real artifacts and earned details as proof.
 2. Practice what you preach. The site itself should demonstrate privacy, accessibility, and performance.
 3. Let the work carry the weight. Prefer live evidence and shipped work to adjectives.
-4. Connect every project to the same causal thesis: compliance belongs in code.
+4. Explain the engineering decision behind each featured project.
 5. Use whimsy sparingly and execute it well.
 
 ## Accessibility & Inclusion

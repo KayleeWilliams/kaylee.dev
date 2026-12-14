@@ -1,6 +1,12 @@
 import { personConfig } from "@/lib/site-config";
 
-export type SeoKey = "home" | "about" | "projects" | "blog" | "connect";
+export type SeoKey =
+  | "home"
+  | "about"
+  | "projects"
+  | "blog"
+  | "connect"
+  | "share";
 
 /**
  * Single source of truth for per-page <title> (≤60 chars) and meta description
@@ -9,28 +15,32 @@ export type SeoKey = "home" | "about" | "projects" | "blog" | "connect";
  */
 export const pageSeo: Record<SeoKey, { title: string; description: string }> = {
   home: {
-    title: "Kaylee Williams: founding engineer at Inth, c15t co-author",
+    title: "Kaylee Williams, founding engineer at Inth",
     description: personConfig.description,
   },
   about: {
     title: "About Kaylee Williams",
     description:
-      "Kaylee Williams is a founding engineer at Inth (YC P26) and c15t co-author. She builds an open-source compliance stack for consent, data rights, and agent docs.",
+      "Kaylee Williams works on privacy engineering at Inth. Read about her work, past talks and availability for conferences and meetups.",
   },
   projects: {
     title: "Projects by Kaylee Williams",
     description:
-      "Kaylee Williams builds c15t, Cookiebench, DSAR, and Leadtype at Inth: open-source tools for consent, data rights, performance, and agent-readable docs.",
+      "Explore the Inth SDK, c15t and CookieBench. See how Kaylee Williams removed a network request from server-rendered consent banners.",
   },
   blog: {
-    title: "Blog | Kaylee Williams",
+    title: "Writing by Kaylee Williams",
     description:
-      "Notes from Kaylee Williams on open-source compliance, developer tooling, privacy, and the details that make software feel finished.",
+      "Essays and engineering posts by Kaylee Williams on privacy, browser performance, coding agents and developer tools.",
   },
   connect: {
     title: "Connect with Kaylee Williams",
     description:
-      "Find Kaylee Williams on GitHub, LinkedIn, X, and Bluesky, plus her work at Inth and c15t.",
+      "Contact Kaylee Williams about speaking, privacy engineering or open-source work. Find her on GitHub, LinkedIn, X and Bluesky.",
+  },
+  share: {
+    title: "Scan to connect with Kaylee Williams",
+    description: "Scan this QR code to open Kaylee Williams' contact links.",
   },
 };
 
