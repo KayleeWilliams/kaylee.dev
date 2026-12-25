@@ -58,11 +58,10 @@ Titles and descriptions in `lib/seo.ts` have hard limits: title ≤60 chars, des
 
 | File | Renders |
 |---|---|
-| `content/site/about.md` | `/about` prose. The main story arc lives here. Experience and appearances render below it on the same page — don't repeat them in the prose. |
 | `content/site/hero.md` | The privacy engineering introduction on the homepage, `/index.md` and `/llms-full.txt`. |
 | `content/site/profile.md` | Profile introduction in `/index.md` and `/llms-full.txt`. |
-| `content/site/person.json` | `description` = homepage SEO meta. `bio` = records-page subtitle — **it truncates, keep it short**. `appearances` and `speaking` render on `/about#speaking` and in the Markdown copies. |
-| `content/experience/*.md` | Frontmatter `description` shows in the `/about` experience list. These descriptions also appear in the Markdown copies. The detail pages redirect to `/about`. |
+| `content/site/person.json` | `description` = homepage SEO meta. `bio` = records-page subtitle — **it truncates, keep it short**. `appearances` and `speaking` render on `/experience` and in the Markdown copies. |
+| `content/experience/*.md` | The frontmatter `description` introduces the role on `/experience`. The body follows it in the same style, as plain paragraphs without headings. Both also appear in the Markdown copies. |
 | `content/projects/*.md` | Featured descriptions appear in the homepage disclosures. The body of each featured project appears on `/projects`. Other projects use the description as a short label. |
 | `public/AGENTS.md` | Deploys verbatim to `kaylee.dev/AGENTS.md` — the agent-facing site doc. **Not the same file as the repo-root `AGENTS.md`** (contributor doc). Its one-line positioning must stay in sync with the thesis. |
 | `lib/agent-markdown.ts` | Builds the individual mirrors, `/sitemap.md` and `/llms.txt`. The summary comes from `person.json`. `/llms.txt` is the first agent entrypoint — update its summary whenever positioning changes. |
@@ -75,4 +74,4 @@ Titles and descriptions in `lib/seo.ts` have hard limits: title ≤60 chars, des
 3. Humanize sweep: no `—`/`–` in `lib/seo.ts`, `person.json` meta fields, or the `/llms.txt` summary (`grep -n "—" lib/seo.ts content/site/person.json lib/agent-markdown.ts` — hits in generated link lists are fine); no words from the vocabulary list above.
 4. If you touched `person.json` `bio`, check it against the records-page truncation.
 5. `bun run build` passes (this is the only check — `astro check` doesn't work on the TS7 preview).
-6. Skim the corresponding markdown mirror (`/about.md`, `/llms.txt`) output if the content feeds it.
+6. Skim the corresponding markdown mirror (`/index.md`, `/llms.txt`) output if the content feeds it.

@@ -36,11 +36,12 @@ For any copy or content change, follow the writing skill at `.claude/skills/writ
 2. **Practice what you preach.** She builds privacy/consent infrastructure; the site runs privacy-first, needs no cookie banner, and is fast. The site is proof of the work.
 3. **Let the work carry the weight.** Real evidence (stars, downloads, shipped products, GitHub contributions, talks) over adjectives.
 4. **Earned whimsy only.** One or two delightful moments executed excellently beat scattershot quirk.
-5. **Accessibility:** WCAG 2.1 AA. Purple accent must stay legible in both themes; respect `prefers-color-scheme` and `prefers-reduced-motion`; keyboard-navigable controls with visible focus states.
+5. **Accessibility:** WCAG 2.1 AA. The site is dark only. Use `--primary` for small red text and `--brand` for the name and large shapes; respect `prefers-reduced-motion`; keyboard-navigable controls with visible focus states.
 
 ## Layout decisions already made (don't relitigate)
 
-- The Index homepage leads with privacy engineering at Inth, expandable open-source projects and c15t metrics. Only the homepage has the GitHub waveform. Keep the portrait square at every width.
-- The main navigation has About, Projects, Writing and Connect. Speaking links to `/about#speaking`. Keep `/records` separate.
-- Experience detail pages are retired (`/experience/*` 301s to `/about`); experience content renders on `/about` and in the agent markdown mirrors.
+- The homepage leads with the name in block letters, then privacy engineering at Inth, expandable open-source projects with c15t metrics, and the three latest posts. Only the homepage has the GitHub waveform. Keep it small and never show a contribution total.
+- Block letters are for the name only (`src/components/Wordmark.astro`). Photos are black and white prints in tilted red files (`src/components/PhotoFile.astro`), on `/experience` and `/connect`, not on the homepage. Keep a pile to five at most and leave every caption uncovered. The small two-tone portrait is for `/connect/share` and `/records`. We tried a contact sheet and a full-width strip. The sheet had less character and the strip pushed the job history down.
+- The main navigation has Projects, Writing, Experience and Connect. There is no About page because it repeated the homepage. `/about` 301s to `/experience`, which has the job history, talks and judging. Inth is the focus there, so give each earlier role one short paragraph. Write the roles as plain paragraphs, without labelled entries. Keep those off the homepage. Keep `/records` separate.
+- Experience detail pages are retired (`/experience/*` 301s to `/experience`); experience content renders there and in the agent markdown mirrors.
 - Every HTML page has a markdown mirror (`*.md.ts`) plus `llms.txt` / `llms-full.txt` for agents. Content edits flow into these automatically — but check the mirrors when adding new content types.

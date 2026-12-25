@@ -1,0 +1,22 @@
+---
+import { CAP_HEIGHT, wordmark } from "@/lib/wordmark";
+
+type Props = { text: keyof typeof wordmark; stretch?: number };
+const { text, stretch = 1 } = Astro.props;
+const { d, width } = wordmark[text];
+// Leave room for the S, which dips below the baseline.
+const height = (CAP_HEIGHT + 3) * stretch;
+---
+
+<svg aria-hidden="true" fill="currentColor" viewBox={`0 0 ${width} ${height.toFixed(1)}`}>
+  <path d={d} transform={`scale(1 ${stretch})`} />
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

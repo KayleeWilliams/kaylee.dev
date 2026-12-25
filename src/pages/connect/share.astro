@@ -1,18 +1,16 @@
 ---
-import { Image } from "astro:assets";
 import QRCode from "qrcode";
 import { pageSeo } from "@/lib/seo";
 import { personConfig } from "@/lib/site-config";
-import portrait from "@/src/assets/kaylee.jpg";
 import Icon from "@/src/components/Icon.astro";
-import ThemeSwitcher from "@/src/components/ThemeSwitcher.astro";
+import Portrait from "@/src/components/Portrait.astro";
 import BaseLayout from "@/src/layouts/BaseLayout.astro";
 
 export const prerender = true;
 
 const connectUrl = `${personConfig.siteUrl}/connect`;
 const displayUrl = connectUrl.replace(/^https?:\/\/(www\.)?/, "");
-// Keep a four-module white margin and dark modules even in dark mode.
+// Keep a four-module white margin and dark modules on the dark page.
 const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
 ---
 
@@ -22,18 +20,11 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
       <a href="/connect">
         <Icon name="arrow-left" /> Connect
       </a>
-      <ThemeSwitcher />
     </div>
     <div class="identity">
-      <Image
-        src={portrait}
-        alt=""
-        width={180}
-        height={180}
-        format="webp"
-        quality={88}
-        loading="eager"
-      />
+      <div class="photo">
+        <Portrait />
+      </div>
       <div>
         <h1>{personConfig.name}</h1>
         <p>Founding engineer at Inth</p>
@@ -63,9 +54,7 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
     align-items: center;
   }
   .actions {
-    justify-content: space-between;
     color: var(--muted-foreground);
-    margin-right: -10px;
   }
   a {
     gap: 6px;
@@ -76,13 +65,9 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
     gap: 16px;
     margin-block: clamp(14px, 3dvh, 28px);
   }
-  img {
+  .photo {
     flex: none;
     width: clamp(54px, 16vw, 68px);
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 12px;
   }
   h1 {
     font-weight: 760;
@@ -128,7 +113,7 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
     h1 {
       font-size: 1.28rem;
     }
-    img {
+    .photo {
       width: 48px;
     }
     .url {

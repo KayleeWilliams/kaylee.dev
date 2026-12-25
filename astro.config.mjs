@@ -20,16 +20,20 @@ export default defineConfig({
   // who types the more-common word still lands in the right place.
   redirects: {
     "/contact": { status: 301, destination: "/connect" },
+    // About became Experience. Browsers keep the fragment, so old
+    // /about#speaking links still land on the speaking section.
+    "/about": { status: 301, destination: "/experience" },
+    "/about.md": { status: 301, destination: "/experience.md" },
   },
-  // Nunito is downloaded at build time and served from this domain: no
+  // Archivo is downloaded at build time and served from this domain: no
   // third-party font request, plus a metric-matched fallback so the swap
   // doesn't shift the layout.
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: "Nunito",
-      cssVariable: "--font-nunito",
-      weights: ["200 1000"],
+      name: "Archivo",
+      cssVariable: "--font-archivo",
+      weights: ["100 900"],
       styles: ["normal"],
       subsets: ["latin"],
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],

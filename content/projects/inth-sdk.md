@@ -1,6 +1,6 @@
 ---
 title: "Inth SDK"
-description: "I work on the SDKs and Policy Studio, where privacy teams define and version regional consent policies. Each consent record identifies the policy in effect when the user made their choice."
+description: "I work on the SDKs and on Policy Studio, where privacy teams set the consent rules for each region. Policies are versioned, so you can look up which one applied when someone made their choice."
 order: 1
 tags: ["TypeScript", "Swift", "Kotlin", "React Native"]
 url: "https://inth.com/docs/sdk"

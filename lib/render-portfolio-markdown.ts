@@ -1,14 +1,16 @@
 import { getAllProjects } from "@/lib/get-all-projects";
+import { getBlogListing } from "@/lib/get-blog-posts";
 import { getC15tStats } from "@/lib/get-c15t-stats";
 import { getSiteContent } from "@/lib/get-site-content";
 import { personConfig, socialConfig } from "@/lib/site-config";
 
 export async function renderPortfolioMarkdown(): Promise<string> {
-  const [hero, profile, projects, stats] = await Promise.all([
+  const [hero, profile, projects, stats, posts] = await Promise.all([
     getSiteContent("hero"),
     getSiteContent("profile"),
     getAllProjects(),
     getC15tStats(),
+    getBlogListing(),
   ]);
 
   const snapshotDate = new Date().toISOString().slice(0, 10);
@@ -46,7 +48,20 @@ export async function renderPortfolioMarkdown(): Promise<string> {
     ...(metrics.length
       ? [`c15t on ${snapshotDate} · ${metrics.join(" · ")}`, ""]
       : []),
+    ...(posts.length
+      ? [
+          "## Writing",
+          "",
+          ...posts
+            .slice(0, 3)
+            .map(
+              ({ title, href }) =>
+                `- [${title}](${new URL(href, personConfig.siteUrl)})`
+            ),
+          "",
+        ]
+      : []),
     ...(github ? [`[GitHub activity](${github.url})`, ""] : []),
-    `[Speaking](${personConfig.siteUrl}/about#speaking) · [All projects](${personConfig.siteUrl}/projects) · [Writing](${personConfig.siteUrl}/blog) · [Connect](${personConfig.siteUrl}/connect)`,
+    `[All projects](${personConfig.siteUrl}/projects) · [Writing](${personConfig.siteUrl}/blog) · [Experience](${personConfig.siteUrl}/experience) · [Connect](${personConfig.siteUrl}/connect)`,
   ].join("\n");
 }

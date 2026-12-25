@@ -14,9 +14,15 @@ Kaylee is a founding engineer at Inth and co-author of c15t. Show how her work o
 
 ## Design decisions
 
-Keep the Index layout. The square portrait, name and role sit beside the work on desktop and above it on mobile. The home page pairs an account of the work at Inth with three expandable projects. A full-width waveform shows 180 days of GitHub contributions.
+Work comes first. The name fills the top of the homepage in block letters. Below it are the account of the work at Inth, three expandable projects, the three latest posts and a small playable waveform of 180 days of GitHub contributions. Other pages use a smaller version of the name.
 
-The old card grid buried the scope of the job. The single case study and the shorter introduction each left out too much of it. The music-themed header and Records links drew attention away from the engineering. Keep Records available at its own URL. Give speaking a link to the appearances on About.
+The site is dark only. Red is reserved for the name, the photo files, the small two-tone portrait, the play button and active states. Block letters are only used for the name. Everything else is set in Archivo.
+
+The waveform has no contribution total. Agents make commit volume easy to inflate, so projects, writing and usage are the evidence. The waveform stays because it plays as a bass line.
+
+The red and black palette was inspired by the manga Love Bullet. Keep it to the palette. Do not add characters, slanted panels or heart-shaped objects that imitate the artist's work.
+
+The old card grid buried the scope of the job. The single case study and the shorter introduction each left out too much of it. The music-themed header and Records links drew attention away from the engineering. Keep Records available at its own URL. There is no About page because it repeated the homepage. Job history and talks are on Experience.
 
 ## Brand Personality
 
@@ -36,4 +42,4 @@ Generic AI-generated portfolio templates, clones of burnedchris.com, try-hard qu
 
 ## Accessibility & Inclusion
 
-Meet WCAG 2.1 AA. Keep the purple accent legible in both themes, respect color-scheme and reduced-motion preferences, provide keyboard navigation and visible focus states, and make controls comfortable on touch screens.
+Meet WCAG 2.1 AA. Keep the red accent legible on the dark background, respect reduced-motion preferences, provide keyboard navigation and visible focus states, and make controls comfortable on touch screens.

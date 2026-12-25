@@ -19,9 +19,9 @@ export const personConfig: PersonConfig = person;
 export const socialConfig = socials as SocialConfig[];
 
 export const primaryLinks = [
-  { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
   { label: "Writing", href: "/blog" },
+  { label: "Experience", href: "/experience" },
   { label: "Connect", href: "/connect" },
 ];
 

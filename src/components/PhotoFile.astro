@@ -1,0 +1,83 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+type Props = {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
+  ratio?: string;
+  /** Degrees. Neighbouring files should lean different ways. */
+  tilt: number;
+  loading?: "eager" | "lazy";
+};
+
+const { src, alt, caption, ratio = "1", tilt, loading = "eager" } = Astro.props;
+---
+
+<figure style={`--tilt:${tilt}deg;--ratio:${ratio}`}>
+  <Image
+    src={src}
+    alt={alt}
+    width={Math.min(src.width, 800)}
+    format="webp"
+    quality={85}
+    loading={loading}
+  />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  /* A black and white print in a red file. The black edges separate files that overlap. */
+  figure {
+    position: relative;
+    isolation: isolate;
+    padding: 12px 12px 0;
+    rotate: var(--tilt);
+    transition: rotate 200ms var(--ease);
+  }
+  figure::before,
+  figure::after {
+    position: absolute;
+    z-index: -1;
+    border: 3px solid var(--background);
+    background: var(--brand) padding-box;
+    content: "";
+  }
+  /* The file leans further than the print, so its edge shows unevenly. */
+  figure::before {
+    inset: 0;
+    transform: skew(-1.2deg, 0.8deg);
+  }
+  figure::after {
+    top: 14%;
+    right: -14px;
+    width: 17px;
+    height: 32%;
+    border-left: 0;
+  }
+  figure img {
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+    outline: 3px solid var(--background);
+    filter: grayscale(1) contrast(1.08);
+  }
+  figcaption {
+    padding: 9px 2px 11px;
+    color: var(--background);
+    font-size: 0.93rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    figure:hover {
+      rotate: 0deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    figure {
+      transition: none;
+    }
+  }
+</style>

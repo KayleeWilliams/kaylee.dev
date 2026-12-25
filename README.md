@@ -80,12 +80,13 @@ bench/            Isolated Lighthouse benchmark runner
 
 | Route | Page |
 | --- | --- |
-| `/` | Privacy engineering, open source and the GitHub contribution waveform |
-| `/about` | Speaking, judging and experience |
+| `/` | Privacy engineering, open source, recent writing and the GitHub contribution waveform |
+| `/about` | Permanent redirect to `/experience` |
 | `/projects` | Featured projects and the c15t request diagram |
 | `/blog` | Personal writing and engineering posts for Inth |
 | `/blog/[slug]` | Individual articles |
-| `/experience/[slug]` | Permanent redirect to `/about` |
+| `/experience` | Roles at Inth and Everfund, talks and judging |
+| `/experience/[slug]` | Permanent redirect to `/experience` |
 | `/connect` | Contact links. `/contact` redirects here. |
 | `/connect/share` | Shareable QR code |
 | `/records` | Discogs record collection powered by Svelte |
@@ -96,7 +97,7 @@ The site publishes its page copy as Markdown for LLMs and answer engines. [`publ
 
 - `/llms.txt`: concise index in the [llmstxt.org](https://llmstxt.org) format.
 - `/llms-full.txt`: the full profile, projects, writing and contact links.
-- `/index.md`, `/about.md`, `/projects.md`, `/blog.md`, `/blog/[slug].md`, `/connect.md` and `/connect/share.md`: mirrors of the main pages with YAML frontmatter.
+- `/index.md`, `/projects.md`, `/blog.md`, `/blog/[slug].md`, `/experience.md`, `/connect.md` and `/connect/share.md`: mirrors of the main pages with YAML frontmatter.
 - `/records.md`: the live Discogs collection in Markdown.
 - `/sitemap.xml` and `/sitemap.md`: site indexes for crawlers and agents.
 
@@ -104,7 +105,7 @@ Each HTML page links to its Markdown copy.
 
 ```bash
 curl https://www.kaylee.dev/llms.txt
-curl https://www.kaylee.dev/about.md
+curl https://www.kaylee.dev/index.md
 ```
 
 ## Performance

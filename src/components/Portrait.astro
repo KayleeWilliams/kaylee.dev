@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@/src/assets/kaylee.jpg";
+---
+
+<span class="portrait">
+  <Image src={portrait} alt="" width={400} height={400} format="webp" quality={88} loading="eager" />
+</span>
+
+<style>
+  /* Two-tone print: the photo in greyscale, multiplied into the brand red. */
+  .portrait {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+  .portrait::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: var(--brand);
+    mix-blend-mode: multiply;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    outline: 0;
+    filter: grayscale(1) brightness(1.75) contrast(0.92);
+    transform: scale(2.1);
+    transform-origin: 66% 50%;
+  }
+</style>
