@@ -44,9 +44,9 @@ test("the first 10 ms of a slap stay close to the volume of the string", () => {
 });
 
 test("the stereo audio fits the chart clock and fades out without clipping", () => {
-  const counts = Array.from({ length: 180 }, (_, i) => (i * 37) % 113);
+  const counts = Array.from({ length: 365 }, (_, i) => (i * 37) % 113);
   const { left, right, sampleRate } = renderBass(counts);
-  expect(clock(duration(counts.length))).toBe("0:33");
+  expect(clock(duration(counts.length))).toBe("1:07");
   for (const channel of [left, right]) {
     expect(channel.length / sampleRate).toBeCloseTo(duration(counts.length), 4);
     expect(channel.some((v) => Math.abs(v) > 0.1)).toBe(true);

@@ -14,7 +14,7 @@ Kaylee is a founding engineer at Inth and co-author of c15t. Show how her work o
 
 ## Design decisions
 
-Work comes first. The name fills the top of the homepage in block letters. Below it are the account of the work at Inth, three expandable projects, the three latest posts and a small playable waveform of 180 days of GitHub contributions. Other pages use a smaller version of the name.
+Work comes first. The name fills the top of the homepage in block letters. Below it are the account of the work at Inth, three expandable projects, the three latest posts and a small playable waveform of 365 days of GitHub contributions. Other pages use a smaller version of the name.
 
 The site is dark only. Red is reserved for the name, the photo files, the small two-tone portrait, the play button and active states. Block letters are only used for the name. Everything else is set in Archivo.
 

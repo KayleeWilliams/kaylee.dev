@@ -14,9 +14,10 @@ const dayLabel = new Intl.DateTimeFormat("en-GB", {
   month: "short",
 });
 const monthLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" });
+// A year starts and ends in the same month, so count by year and month.
 const months = new Map<string, number>();
-for (const { date: iso } of days) {
-  const month = monthLabel.format(new Date(iso));
+for (const { date } of days) {
+  const month = date.slice(0, 7);
   months.set(month, (months.get(month) ?? 0) + 1);
 }
 const counts = days.map((day) => day.count);
@@ -80,7 +81,10 @@ const range = calendar && `Last ${calendar.rangeDays} days`;
         </activity-plot>
         <div class="dates" aria-hidden="true">
           {[...months].map(([month, count]) => (
-            <span style={`flex:${count}`}>{month}</span>
+            <span style={`flex:${count}`}>
+              {/* A part month is too narrow for its label. */}
+              {count > 14 && monthLabel.format(new Date(month))}
+            </span>
           ))}
         </div>
       </>
@@ -184,6 +188,7 @@ const range = calendar && `Last ${calendar.rangeDays} days`;
     position: relative;
     isolation: isolate;
   }
+  /* A day is under 2px wide, so gaps would land unevenly. Draw one solid wave. */
   .bars {
     pointer-events: none;
     user-select: none;
@@ -191,7 +196,6 @@ const range = calendar && `Last ${calendar.rangeDays} days`;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 1px;
     height: 76px;
   }
   time {
@@ -260,10 +264,13 @@ const range = calendar && `Last ${calendar.rangeDays} days`;
   }
   .dates {
     display: flex;
-    gap: 6px;
     margin-top: 8px;
     font-size: 0.8rem;
     text-align: center;
+  }
+  .dates span {
+    min-width: 0;
+    white-space: nowrap;
   }
   .dates span:first-child {
     text-align: start;
@@ -277,13 +284,8 @@ const range = calendar && `Last ${calendar.rangeDays} days`;
     }
   }
   @media (max-width: 480px) {
-    /* Let the spaces absorb fractional pixels so adjacent days stay distinct. */
-    .bars {
-      gap: 0;
-      justify-items: center;
-    }
-    time {
-      width: 1px;
+    .dates span:nth-child(odd) {
+      visibility: hidden;
     }
   }
   @media (hover: hover) and (pointer: fine) {

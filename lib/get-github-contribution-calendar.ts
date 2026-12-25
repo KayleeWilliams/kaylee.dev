@@ -125,7 +125,7 @@ async function fetchContributionYear(
 
 export async function getGitHubContributionCalendar(
   username: string,
-  rangeDays = 180
+  rangeDays = 365
 ): Promise<GitHubContributionCalendar | null> {
   const today = startOfUtcDay(new Date());
   const firstDate = addDays(today, -(rangeDays - 1));
