@@ -31,7 +31,7 @@ const sites = [
   <ul aria-label="Social profiles">
     {socialConfig.map(({ name, url, icon }) => (
       <li>
-        <a href={url} target="_blank" rel="noopener noreferrer">
+        <a class="row" href={url} target="_blank" rel="noopener noreferrer">
           <strong>
             <Icon name={icon} class="size-[18px]" /> {name}
           </strong>
@@ -47,6 +47,7 @@ const sites = [
     {sites.map(({ name, url }) => (
       <li>
         <a
+          class="row"
           href={withUtm(url, "connect", name.toLowerCase())}
           target="_blank"
           rel="noopener noreferrer"
@@ -58,7 +59,7 @@ const sites = [
       </li>
     ))}
   </ul>
-  <a class="share" href="/connect/share">
+  <a class="share tap" href="/connect/share">
     <Icon name="qr" class="size-5" /> Show QR code
   </a>
 </SiteLayout>
@@ -109,7 +110,6 @@ const sites = [
     overflow-wrap: anywhere;
   }
   .share {
-    min-height: 44px;
     margin-top: 20px;
     font-size: 0.98rem;
     font-weight: 650;

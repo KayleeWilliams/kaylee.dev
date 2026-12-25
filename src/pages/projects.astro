@@ -18,7 +18,7 @@ const tools = projects.filter((project) => !project.featured);
     <article id={project.slug}>
       <div class="heading">
         <h2>{project.title}</h2>
-        <a href={project.github}>
+        <a class="tap" href={project.github}>
           <Icon name="github" /> {new URL(project.github).pathname.slice(1)}
         </a>
       </div>
@@ -26,7 +26,7 @@ const tools = projects.filter((project) => !project.featured);
       {project.slug === "c15t" && (
         <>
           <RequestPath />
-          <a class="essay" href="/blog/code-doesnt-have-to-ship">
+          <a class="essay tap" href="/blog/code-doesnt-have-to-ship">
             How I tested the alternatives <Icon name="arrow-right" />
           </a>
         </>
@@ -40,7 +40,7 @@ const tools = projects.filter((project) => !project.featured);
       <ul>
         {tools.map(({ title, description, url, github }) => (
           <li>
-            <a href={url ?? github}>
+            <a class="row" href={url ?? github}>
               <strong>{title}</strong>
               <span>{description}</span>
               <Icon name="arrow-up-right" />
@@ -69,7 +69,6 @@ const tools = projects.filter((project) => !project.featured);
     display: inline-flex;
     gap: 7px;
     align-items: center;
-    min-height: 44px;
   }
   .heading a {
     color: var(--muted-foreground);

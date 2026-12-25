@@ -70,7 +70,7 @@ const appearances = personConfig.appearances.toSorted(
     <ul>
       {appearances.map((item) => (
         <li>
-          <a href={item.url ?? item.eventUrl}>
+          <a class="row" href={item.url ?? item.eventUrl}>
             <span>
               <strong>
                 {item.type === "talk" ? item.title : item.event} <Icon name="arrow-up-right" />

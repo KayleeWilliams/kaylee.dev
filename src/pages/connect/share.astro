@@ -17,7 +17,7 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
 <BaseLayout {...pageSeo.share}>
   <main>
     <div class="actions">
-      <a href="/connect">
+      <a class="tap" href="/connect">
         <Icon name="arrow-left" /> Connect
       </a>
     </div>
@@ -31,7 +31,7 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
       </div>
     </div>
     <div class="qr" role="img" aria-label={`QR code for ${displayUrl}`} set:html={qrSvg} />
-    <a class="url" href="/connect">
+    <a class="url tap" href="/connect">
       {displayUrl}
     </a>
   </main>
@@ -58,7 +58,6 @@ const qrSvg = await QRCode.toString(connectUrl, { type: "svg", margin: 4 });
   }
   a {
     gap: 6px;
-    min-height: 44px;
     font-weight: 600;
   }
   .identity {

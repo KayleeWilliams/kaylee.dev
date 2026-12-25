@@ -1,6 +1,6 @@
 import { getAllProjects } from "@/lib/get-all-projects";
 import { getBlogListing } from "@/lib/get-blog-posts";
-import { getC15tStats } from "@/lib/get-c15t-stats";
+import { getProjectStats } from "@/lib/get-project-stats";
 import { getSiteContent } from "@/lib/get-site-content";
 import { personConfig, socialConfig } from "@/lib/site-config";
 
@@ -9,15 +9,18 @@ export async function renderPortfolioMarkdown(): Promise<string> {
     getSiteContent("hero"),
     getSiteContent("profile"),
     getAllProjects(),
-    getC15tStats(),
+    getProjectStats(),
     getBlogListing(),
   ]);
 
   const snapshotDate = new Date().toISOString().slice(0, 10);
   const github = socialConfig.find(({ icon }) => icon === "github");
   const metrics = [
-    stats.stars && `${stats.stars} GitHub stars`,
-    stats.downloads && `${stats.downloads} monthly npm downloads`,
+    stats.c15t.stars && `c15t: ${stats.c15t.stars} GitHub stars`,
+    stats.c15t.downloads &&
+      `c15t: ${stats.c15t.downloads} monthly npm downloads`,
+    stats.inthSdk.downloads &&
+      `Inth SDK: ${stats.inthSdk.downloads} monthly npm downloads`,
   ].filter(Boolean);
 
   return [
@@ -46,7 +49,7 @@ export async function renderPortfolioMarkdown(): Promise<string> {
         : []
     ),
     ...(metrics.length
-      ? [`c15t on ${snapshotDate} · ${metrics.join(" · ")}`, ""]
+      ? [`As of ${snapshotDate} · ${metrics.join(" · ")}`, ""]
       : []),
     ...(posts.length
       ? [

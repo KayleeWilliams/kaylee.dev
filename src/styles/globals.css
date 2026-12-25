@@ -113,9 +113,33 @@ h3 {
     text-decoration-color: currentColor;
   }
 }
+/* Focus rings fit the text, not the tap target, and never cross a divider.
+   Red shapes set --ring to the foreground so their ring stays visible. */
 .site :focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
+}
+.site :where(p a) {
+  border-radius: 3px;
+}
+/* A 44px link. The padding gives its ring room beside the text. */
+.site .tap {
+  min-height: 44px;
+  padding-inline: 9px;
+  margin-inline: -9px;
+  border-radius: 9px;
+}
+.site .tap:focus-visible {
+  outline-offset: -6px;
+}
+/* A full-width row between two dividers. */
+.site .row {
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-radius: 9px;
+}
+.site .row:focus-visible {
+  outline-offset: -5px;
 }
 .site ::selection {
   background: color-mix(in oklch, var(--primary) 22%, var(--background));

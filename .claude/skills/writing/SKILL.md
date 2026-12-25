@@ -21,7 +21,7 @@ Connect the Inth SDK and c15t to the engineering decisions behind consent enforc
 
 - Precise, understated, design-minded. Short sentences. No hedging, no hype.
 - Max one or two winks per page, and they must be earned (a real observation, not decoration).
-- **No hardcoded metrics in prose.** Stars/downloads live in the c15t stats; static numbers go stale and read as founder copy. Kaylee rejected "1,800+ stars and 190K+ downloads a month" in about prose explicitly.
+- **No hardcoded metrics in prose.** Stars/downloads live in the homepage stats; static numbers go stale and read as founder copy. Kaylee rejected "1,800+ stars and 190K+ downloads a month" in about prose explicitly.
 - **No narrated career moments.** Talks and judging live in the appearances list; prose doesn't retell them ("the case I made on stage…" was rejected as sounding like her boss).
 - First person, her voice. She is not the founder-editorial register of burnedchris.com — borrow its clarity, never its tone or its self-mythologizing.
 

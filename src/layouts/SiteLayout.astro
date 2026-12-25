@@ -44,6 +44,7 @@ const home = path === "/";
       <nav aria-label="Primary">
         {primaryLinks.map(({ label, href }) => (
           <a
+            class="tap"
             href={href}
             aria-current={
               path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined
@@ -101,6 +102,7 @@ const home = path === "/";
     align-items: center;
   }
   .name {
+    --ring: var(--foreground);
     display: block;
     color: var(--brand);
   }
@@ -136,7 +138,6 @@ const home = path === "/";
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    min-height: 44px;
   }
   nav a[aria-current] {
     text-decoration: underline;

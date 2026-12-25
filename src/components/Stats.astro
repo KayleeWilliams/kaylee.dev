@@ -1,81 +1,79 @@
 ---
-import { getC15tStats } from "@/lib/get-c15t-stats";
+import { getProjectStats } from "@/lib/get-project-stats";
 import { personConfig } from "@/lib/site-config";
 import Icon from "@/src/components/Icon.astro";
 
-const { github, stars, downloads } = await getC15tStats();
+const { c15t, inthSdk } = await getProjectStats();
+const projects = [
+  { name: "c15t", stars: c15t.stars, starsUrl: c15t.github, downloads: c15t.downloads, downloadsUrl: `${personConfig.primaryProjectUrl}/stats` },
+  { name: "Inth SDK", downloads: inthSdk.downloads, downloadsUrl: inthSdk.npm },
+].filter(({ stars, downloads }) => stars || downloads);
 ---
 
-{(stars || downloads) && (
-  <div class="counts" role="group" aria-label="c15t on GitHub and npm">
-    {stars && (
-      <a href={github}>
-        <Icon name="star" />
-        {stars} c15t stars
-      </a>
-    )}
-    {downloads && (
-      <a
-        href={personConfig.primaryProjectUrl + "/stats"}
-        aria-label={`${downloads} monthly downloads of c15t`}
-      >
-        <Icon name="download" />
-        <span>{downloads} monthly downloads</span>
-        <span class="short">{downloads} downloads/mo</span>
-      </a>
-    )}
-  </div>
+{projects.length > 0 && (
+  <ul aria-label="GitHub stars and npm downloads">
+    {projects.map(({ name, stars, starsUrl, downloads, downloadsUrl }) => (
+      <li>
+        <strong>{name}</strong>
+        {stars && (
+          <a class="tap" href={starsUrl} aria-label={`${stars} ${name} stars on GitHub`}>
+            <Icon name="star" /> {stars}
+          </a>
+        )}
+        {downloads && (
+          <a class="tap" href={downloadsUrl} aria-label={`${downloads} ${name} downloads a month on npm`}>
+            <Icon name="download" />
+            <span>{downloads}<span class="long"> downloads</span>/mo</span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
 )}
 
 <style>
-  .counts {
-    margin-top: 8px;
+  ul {
     display: flex;
-    align-items: center;
-    column-gap: clamp(16px, 3vw, 28px);
+    flex-wrap: wrap;
+    column-gap: 28px;
+    margin-top: 8px;
     color: var(--muted-foreground);
+    font-size: 0.9rem;
+  }
+  li {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  strong {
+    color: var(--foreground);
+    font-weight: 650;
   }
   a {
     display: flex;
+    gap: 6px;
     align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    font-size: 0.9rem;
     font-weight: 550;
-    line-height: 1.35;
   }
   a :global(svg) {
     flex: none;
+    width: 14px;
   }
-  .short {
-    display: none;
+  @media (max-width: 1200px) {
+    .long {
+      display: none;
+    }
   }
   @media (max-width: 480px) {
-    .counts {
-      column-gap: 10px;
-      justify-content: flex-start;
+    ul {
+      column-gap: 18px;
+      font-size: 0.84rem;
+    }
+    li {
+      gap: 10px;
     }
     a {
-      gap: 5px;
-      font-size: 0.84rem;
-      text-wrap: pretty;
-    }
-    a :global(svg) {
-      width: 14px;
-    }
-    a span {
-      display: none;
-    }
-    a .short {
-      display: inline;
-    }
-  }
-  @media (max-width: 350px) {
-    a :global(svg) {
-      display: none;
-    }
-    .counts {
-      justify-content: space-between;
+      gap: 4px;
     }
   }
 </style>

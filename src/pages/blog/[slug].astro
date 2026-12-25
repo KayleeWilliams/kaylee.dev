@@ -29,7 +29,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   <article>
     <header>
       <div class="byline">
-        <a href="/blog">
+        <a class="tap" href="/blog">
           <Icon name="arrow-left" /> All writing
         </a>
         <time datetime={publishedAt.toISOString()}>{dateFormat.format(publishedAt)}</time>
@@ -47,10 +47,10 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
     </header>
     <div class="blog-prose" set:html={html} />
     <footer>
-      <a href="/blog">
+      <a class="tap" href="/blog">
         <Icon name="arrow-left" /> All writing
       </a>
-      <a href="/connect">
+      <a class="tap" href="/connect">
         Get in touch <Icon name="arrow-right" />
       </a>
     </footer>
@@ -73,7 +73,6 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
     display: inline-flex;
     gap: 6px;
     align-items: center;
-    min-height: 44px;
     font-weight: 620;
   }
   h1 {

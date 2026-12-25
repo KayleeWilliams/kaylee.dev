@@ -37,7 +37,7 @@ const month = new Intl.DateTimeFormat("en-GB", {
     <section>
       <div class="heading">
         <h2>Open source</h2>
-        <a href="/projects">
+        <a class="tap" href="/projects">
           All projects <Icon name="arrow-right" />
         </a>
       </div>
@@ -45,7 +45,7 @@ const month = new Intl.DateTimeFormat("en-GB", {
         ({ title, description, github, featured }) =>
           featured && (
             <details name="work">
-              <summary>
+              <summary class="row">
                 <strong>{title}</strong>
                 <span>{featured.subject}</span>
                 <i aria-hidden="true"></i>
@@ -53,7 +53,7 @@ const month = new Intl.DateTimeFormat("en-GB", {
               <p>{description}</p>
               <div class="resources">
                 {Object.entries({ Source: github, ...featured.links }).map(([label, href]) => (
-                  <a href={href}>
+                  <a class="tap" href={href}>
                     {label}
                     <Icon name="arrow-up-right" />
                   </a>
@@ -70,14 +70,14 @@ const month = new Intl.DateTimeFormat("en-GB", {
       <section>
         <div class="heading">
           <h2>Writing</h2>
-          <a href="/blog">
+          <a class="tap" href="/blog">
             All posts <Icon name="arrow-right" />
           </a>
         </div>
         <ul>
           {posts.map((post) => (
             <li>
-              <a href={post.source ? withUtm(post.href, "home") : post.href}>
+              <a class="row" href={post.source ? withUtm(post.href, "home") : post.href}>
                 <strong>{post.title}</strong>
                 <time datetime={post.publishedAt.toISOString()}>
                   {month.format(post.publishedAt)}
@@ -93,14 +93,26 @@ const month = new Intl.DateTimeFormat("en-GB", {
 </SiteLayout>
 
 <style>
-  /* On one column, the c15t numbers move up under the name to stay on the first screen. */
+  /* On one column, the numbers move up under the name to stay on the first screen. */
   .phone {
     display: none;
   }
+  /* Floats let each column flow alone, so opening a project never moves the
+     left one, while the source order still matches the phone layout. */
   .work {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px clamp(32px, 5vw, 88px);
+    display: flow-root;
+  }
+  .work > :global(*) {
+    float: left;
+    clear: left;
+    width: calc(50% - clamp(16px, 2.5vw, 44px));
+  }
+  .work > :global(:nth-child(even)) {
+    float: right;
+    clear: right;
+  }
+  .work > :global(:nth-child(n + 3)) {
+    margin-top: 40px;
   }
   h2 {
     font-size: 1.25rem;
@@ -108,7 +120,10 @@ const month = new Intl.DateTimeFormat("en-GB", {
     letter-spacing: -0.02em;
     line-height: 1.2;
   }
+  /* As tall as Open source with every project closed, so Writing and GitHub
+     activity start level. */
   .inth {
+    min-height: 262px;
     padding-top: 9px;
   }
   .inth :global(p) {
@@ -137,7 +152,6 @@ const month = new Intl.DateTimeFormat("en-GB", {
     gap: 5px;
     align-items: center;
     min-width: 44px;
-    min-height: 44px;
     font-weight: 600;
   }
   .heading a {
@@ -243,8 +257,16 @@ const month = new Intl.DateTimeFormat("en-GB", {
       display: none;
     }
     .work {
+      display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 32px;
+    }
+    .work > :global(:nth-child(n)) {
+      width: auto;
+      margin-top: 0;
+    }
+    .inth {
+      min-height: 0;
     }
   }
   @media (max-width: 440px) {

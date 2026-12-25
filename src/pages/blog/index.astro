@@ -31,7 +31,7 @@ const hasBothSources = posts.some((post) => post.source) && posts.some((post) =>
             value={source}
             checked={index === 0}
           />
-          {source}
+          <b>{source}</b>
         </label>
       ))}
     </fieldset>
@@ -41,6 +41,7 @@ const hasBothSources = posts.some((post) => post.source) && posts.some((post) =>
       {posts.map((post) => (
         <li data-source={post.source ?? "Personal"}>
           <a
+            class="row"
             href={post.source ? withUtm(post.href, "blog") : post.href}
             rel={post.source ? "noopener noreferrer" : undefined}
             target={post.source ? "_blank" : undefined}
@@ -93,9 +94,13 @@ const hasBothSources = posts.some((post) => post.source) && posts.some((post) =>
     color: var(--primary);
     border-color: currentColor;
   }
-  label:has(:focus-visible) {
-    outline: 2px solid var(--foreground);
-    outline-offset: 2px;
+  b {
+    font-weight: inherit;
+    border-radius: 3px;
+  }
+  :focus-visible + b {
+    outline: 2px solid var(--primary);
+    outline-offset: 5px;
   }
   fieldset:has([value="Personal"]:checked) ~ ol [data-source="Inth"],
   fieldset:has([value="Inth"]:checked) ~ ol [data-source="Personal"] {
