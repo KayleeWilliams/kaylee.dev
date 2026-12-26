@@ -1,6 +1,6 @@
 ---
 role: "Founding Engineer"
-description: "I've been at Inth since day one. I co-authored [c15t](/projects#c15t), the open-source consent library that grew into the [Inth SDK](/projects#inth-sdk), and I've worked on pretty much every part of it. I also make a lot of the product decisions and do a lot of our customer support."
+description: "I've been at Inth since day one. I co-authored [c15t](/projects#c15t), the open-source consent library that grew into the [Inth SDK](/projects#inth-sdk), and I've built most of both. I also make a lot of the product decisions and do a lot of our customer support."
 logo: "/experience/inth/logo.webp"
 logoDark: "/experience/inth/logo.webp"
 company: "Inth"

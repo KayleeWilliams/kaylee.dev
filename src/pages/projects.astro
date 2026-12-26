@@ -78,6 +78,9 @@ const tools = projects.filter((project) => !project.featured);
   article :global(p) {
     font-size: 1.05rem;
   }
+  article > :global(p + p) {
+    margin-top: 0.75em;
+  }
   .essay {
     margin-block: 2px -10px;
     font-size: 0.935rem;
