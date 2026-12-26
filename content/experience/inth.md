@@ -21,4 +21,6 @@ For c15t v3, I wanted to get rid of a backend call. Next.js had to wait for it b
 
 On mobile, analytics libraries can start before any JavaScript runs, so we wrote the [mobile SDKs in Swift and Kotlin](https://inth.com/blog/mobile-sdks).
 
-I also work on [Code Audit](https://inth.com/platform/code-audit), [Website Audit](https://inth.com/platform/website-audit) and our [script registry](https://inth.com/blog/script-registry). The registry holds each new version of a vendor's script for 24 hours before it reaches your site.
+I also work on [Code Audit](https://inth.com/docs/code-audit), [Website Audit](https://inth.com/docs/website-audit) and our [script registry](https://inth.com/blog/script-registry). The registry holds each new version of a vendor's script for 24 hours before it reaches your site.
+
+I built our accessibility widget too, which is coming in 1.1.
