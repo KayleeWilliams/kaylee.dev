@@ -122,14 +122,15 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#060405" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta
@@ -164,25 +165,7 @@ const jsonLd = {
     <meta name="twitter:creator" content={personConfig.twitterHandle} />
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" href="/favicon.ico" />
-    <Font cssVariable="--font-nunito" preload />
-    <script is:inline>
-      (() => {
-        const scheme = matchMedia("(prefers-color-scheme: dark)");
-        const applyTheme = () => {
-          let preference;
-          try {
-            preference = localStorage.getItem("theme");
-          } catch {}
-          const dark = preference ? preference === "dark" : scheme.matches;
-          document.documentElement.classList.toggle("dark", dark);
-        };
-        applyTheme();
-        if (window.__themeApplyBound) return;
-        window.__themeApplyBound = true;
-        scheme.addEventListener("change", applyTheme);
-        document.addEventListener("astro:after-swap", applyTheme);
-      })();
-    </script>
+    <Font cssVariable="--font-archivo" preload />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script
       is:inline

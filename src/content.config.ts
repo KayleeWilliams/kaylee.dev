@@ -34,7 +34,6 @@ const experience = defineCollection({
   schema: z.object({
     company: z.string(),
     description: z.string(),
-    disableDetails: z.boolean().optional(),
     endDate: z.string().optional(),
     logo: z.string(),
     logoDark: z.string().optional(),

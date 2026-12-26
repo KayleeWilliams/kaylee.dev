@@ -1,7 +1,6 @@
 import { getAllExperience } from "@/lib/get-all-experience";
 import { getAllProjects } from "@/lib/get-all-projects";
 import { getBlogListing, getBlogPosts } from "@/lib/get-blog-posts";
-import { getSiteContent } from "@/lib/get-site-content";
 import { renderPortfolioMarkdown } from "@/lib/render-portfolio-markdown";
 import { pageSeo, type SeoKey } from "@/lib/seo";
 import { inthUrl, personConfig, socialConfig } from "@/lib/site-config";
@@ -11,9 +10,9 @@ export type PageKey = SeoKey;
 
 const PAGE_PATHS: Record<PageKey, { path: string; mdPath: string }> = {
   home: { path: "/", mdPath: "/index.md" },
-  about: { path: "/about", mdPath: "/about.md" },
   projects: { path: "/projects", mdPath: "/projects.md" },
   blog: { path: "/blog", mdPath: "/blog.md" },
+  experience: { path: "/experience", mdPath: "/experience.md" },
   connect: { path: "/connect", mdPath: "/connect.md" },
   share: { path: "/connect/share", mdPath: "/connect/share.md" },
 };
@@ -56,48 +55,6 @@ function sitemapSection(base: string): string {
   ].join("\n");
 }
 
-async function aboutBody(): Promise<string> {
-  const [about, experience] = await Promise.all([
-    getSiteContent("about"),
-    getAllExperience(),
-  ]);
-  const lines = [
-    "# About",
-    "",
-    about.content,
-    "",
-    "## Speaking and judging",
-    "",
-  ];
-  for (const item of personConfig.appearances) {
-    lines.push(
-      `### ${item.title}`,
-      "",
-      `- [${item.event}](${item.eventUrl}) · ${formatDate(item.date, "D MMMM YYYY")}`,
-      ...(item.url ? [`- ${item.url}`] : []),
-      ""
-    );
-  }
-  lines.push(
-    `${personConfig.speaking} [Get in touch](${personConfig.siteUrl}/connect).`,
-    ""
-  );
-
-  lines.push("## Experience", "");
-  for (const role of experience) {
-    lines.push(
-      `### ${role.role} · ${role.company}`,
-      "",
-      `- ${formatDate(role.startDate)} to ${role.endDate ? formatDate(role.endDate) : "Present"}`,
-      ...(role.url ? [`- ${role.url}`] : []),
-      `- ${role.description}`,
-      ""
-    );
-  }
-
-  return lines.join("\n").trimEnd();
-}
-
 async function projectsBody(): Promise<string> {
   const projects = await getAllProjects({ includeStars: true });
   const lines: string[] = ["# Projects", ""];
@@ -129,11 +86,36 @@ async function projectsBody(): Promise<string> {
   return lines.join("\n").trimEnd();
 }
 
+async function experienceBody(): Promise<string> {
+  const roles = await getAllExperience();
+  return [
+    "# Experience",
+    "",
+    ...roles.flatMap((role) => [
+      `## ${role.company}`,
+      "",
+      `${role.role} · ${formatDate(role.startDate)} to ${role.endDate ? formatDate(role.endDate) : "present"}`,
+      "",
+      role.description,
+      "",
+      ...(role.content.trim() ? [role.content.trim(), ""] : []),
+    ]),
+    "## Speaking and judging",
+    "",
+    ...personConfig.appearances.map(
+      ({ title, event, eventUrl, date, url }) =>
+        `- ${url ? `[${title}](${url})` : title}, [${event}](${eventUrl}) · ${formatDate(date, "D MMMM YYYY")}`
+    ),
+    "",
+    personConfig.speaking,
+  ].join("\n");
+}
+
 function connectBody(): string {
   const lines: string[] = [
     "# Connect",
     "",
-    `For [speaking invitations](${personConfig.siteUrl}/about#speaking), please include the date, location and who the talk is for.`,
+    `${personConfig.speaking} Send me a message on LinkedIn, X or Bluesky and tell me when it is, where it is and who's coming. Here's [what I've done so far](${personConfig.siteUrl}/experience#speaking).`,
     "",
   ];
   for (const social of socialConfig) {
@@ -179,12 +161,12 @@ export async function renderPageMarkdown(
   let body: string;
   if (key === "home") {
     body = (await renderPortfolioMarkdown()).trim();
-  } else if (key === "about") {
-    body = await aboutBody();
   } else if (key === "projects") {
     body = await projectsBody();
   } else if (key === "blog") {
     body = await blogBody(base);
+  } else if (key === "experience") {
+    body = await experienceBody();
   } else if (key === "share") {
     body = `# Connect with ${personConfig.name}\n\nThe QR code opens [${personConfig.siteUrl}/connect](${personConfig.siteUrl}/connect).`;
   } else {
@@ -203,9 +185,9 @@ export function renderNotFoundMarkdown(baseUrl: string): string {
     "That page does not exist. Available pages:",
     "",
     `- [Home](${base}/): [markdown](${base}/index.md)`,
-    `- [About](${base}/about): [markdown](${base}/about.md)`,
     `- [Projects](${base}/projects): [markdown](${base}/projects.md)`,
     `- [Writing](${base}/blog): [markdown](${base}/blog.md)`,
+    `- [Experience](${base}/experience): [markdown](${base}/experience.md)`,
     `- [Connect](${base}/connect): [markdown](${base}/connect.md)`,
     "",
     `See [the full sitemap](${base}/sitemap.md).`,
@@ -222,15 +204,15 @@ export function renderLlmsIndex(baseUrl: string): string {
     "",
     "## Pages",
     "",
-    `- [Home](${base}/index.md): Overview, current work, and selected projects`,
-    `- [About](${base}/about.md): Experience, past talks and speaking invitations`,
+    `- [Home](${base}/index.md): Current work, selected projects and recent writing`,
     `- [Projects](${base}/projects.md): Inth SDK, c15t, CookieBench, Ender Chest, Leadtype and Joyful`,
     `- [Writing](${base}/blog.md): Personal essays and Inth engineering posts`,
+    `- [Experience](${base}/experience.md): Founding engineer at Inth, past roles, talks and judging`,
     `- [Connect](${base}/connect.md): Social and contact links`,
     "",
     "## More",
     "",
-    `- [Full profile](${base}/llms-full.txt): Profile, work, speaking, projects, writing and contact links`,
+    `- [Full profile](${base}/llms-full.txt): Profile, projects, experience, speaking, writing and contact links`,
     `- [Sitemap](${base}/sitemap.md)`,
   ].join("\n")}\n`;
 }
@@ -239,8 +221,8 @@ export function renderLlmsIndex(baseUrl: string): string {
 export async function renderLlmsFull(): Promise<string> {
   const sections = await Promise.all([
     renderPortfolioMarkdown(),
-    aboutBody(),
     projectsBody(),
+    experienceBody(),
     blogBody(personConfig.siteUrl),
     connectBody(),
   ]);
@@ -264,9 +246,9 @@ export async function renderSitemapMarkdown(baseUrl: string): Promise<string> {
     "## Pages",
     "",
     `- [Home](${base}/): [markdown](${base}/index.md)`,
-    `- [About](${base}/about): [markdown](${base}/about.md)`,
     `- [Projects](${base}/projects): [markdown](${base}/projects.md)`,
     `- [Writing](${base}/blog): [markdown](${base}/blog.md)`,
+    `- [Experience](${base}/experience): [markdown](${base}/experience.md)`,
     `- [Connect](${base}/connect): [markdown](${base}/connect.md)`,
     `- [Share contact links](${base}/connect/share): [markdown](${base}/connect/share.md)`,
     `- [Records](${base}/records): [markdown](${base}/records.md)`,

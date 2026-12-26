@@ -2,7 +2,6 @@ export interface ExperienceFrontmatter {
   company: string;
   date?: string;
   description: string;
-  disableDetails?: boolean;
   endDate?: string;
   logo: string;
   logoDark?: string;

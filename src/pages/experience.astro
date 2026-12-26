@@ -1,0 +1,205 @@
+---
+import { getAllExperience } from "@/lib/get-all-experience";
+import { renderMarkdown } from "@/lib/render-markdown";
+import { pageSeo } from "@/lib/seo";
+import { personConfig } from "@/lib/site-config";
+import { formatDate } from "@/lib/utils/format-date";
+import cat from "@/src/assets/cat.jpeg";
+import conference from "@/src/assets/conference.jpeg";
+import kaylee from "@/src/assets/kaylee.jpg";
+import Icon from "@/src/components/Icon.astro";
+import PhotoFile from "@/src/components/PhotoFile.astro";
+import SiteLayout from "@/src/layouts/SiteLayout.astro";
+
+export const prerender = true;
+
+const roles = await getAllExperience();
+const appearances = personConfig.appearances.toSorted(
+  (a, b) => Number(b.type === "talk") - Number(a.type === "talk") || b.date.localeCompare(a.date)
+);
+---
+
+<SiteLayout {...pageSeo.experience} heading="Experience">
+  <div class="files" slot="aside">
+    <div>
+      <PhotoFile
+        src={conference}
+        alt="Kaylee speaking at the Next.js Conf London Watch Party"
+        caption="London, 2025"
+        ratio="4 / 3"
+        tilt={-2.2}
+      />
+    </div>
+    <div>
+      <PhotoFile
+        src={kaylee}
+        alt="Kaylee in front of the Golden Gate Bridge"
+        caption="San Francisco"
+        tilt={2.6}
+      />
+    </div>
+    <div>
+      <PhotoFile
+        src={cat}
+        alt="A tabby cat lying in the sun, having its chin scratched"
+        caption="Cat"
+        tilt={-3.2}
+      />
+    </div>
+  </div>
+  {roles.map((role) => (
+    <article>
+      <div class="job">
+        <h2>{role.company}</h2>
+        <span>{role.role}</span>
+        <span class="dates">
+          <time datetime={role.startDate}>{formatDate(role.startDate)}</time> to{" "}
+          {role.endDate ? (
+            <time datetime={role.endDate}>{formatDate(role.endDate)}</time>
+          ) : (
+            "now"
+          )}
+        </span>
+      </div>
+      <Fragment set:html={renderMarkdown(`${role.description}\n\n${role.content}`)} />
+    </article>
+  ))}
+
+  <section id="speaking">
+    <h2>Speaking and judging</h2>
+    <ul>
+      {appearances.map((item) => (
+        <li>
+          <a class="row" href={item.url ?? item.eventUrl}>
+            <span>
+              <strong>
+                {item.type === "talk" ? item.title : item.event} <Icon name="arrow-up-right" />
+              </strong>
+              <small>{item.type === "talk" ? item.event : item.title}</small>
+            </span>
+            <time datetime={item.date}>{formatDate(item.date)}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p>
+      {personConfig.speaking} <a href="/connect">Invite me</a>.
+    </p>
+  </section>
+</SiteLayout>
+
+<style>
+  .files {
+    max-width: 460px;
+    margin-top: 44px;
+    padding-right: 14px;
+  }
+  .files div:nth-child(1) {
+    width: 88%;
+  }
+  .files div:nth-child(2) {
+    width: 52%;
+    margin: -5% 0 0 46%;
+  }
+  .files div:nth-child(3) {
+    width: 40%;
+    margin: -15% 0 0 1%;
+  }
+  article {
+    padding-block: 18px 36px;
+    border-top: 1px solid var(--border);
+  }
+  .job {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .job span,
+  small,
+  li time {
+    color: var(--muted-foreground);
+  }
+  .dates {
+    margin-left: auto;
+    font-size: 0.93rem;
+  }
+  article > :global(p) {
+    font-size: 1.05rem;
+  }
+  article > :global(p + p) {
+    margin-top: 0.75em;
+  }
+  section {
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 16px;
+  }
+  ul {
+    margin-block: 8px 20px;
+  }
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+  li a {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: 14px;
+  }
+  strong {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+    transition: color 150ms ease-out;
+  }
+  strong :global(svg) {
+    display: inline;
+    vertical-align: -0.11em;
+    color: var(--muted-foreground);
+  }
+  small {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.93rem;
+  }
+  li time {
+    flex: none;
+    font-size: 0.9rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    li a:hover strong {
+      color: var(--primary);
+    }
+  }
+  /* The column is narrow here, so an overlap would cover the first caption. */
+  @media (min-width: 861px) and (max-width: 1150px) {
+    .files div:nth-child(2) {
+      margin-top: 2%;
+    }
+  }
+  /* On one column, the photos follow the job history. */
+  @media (max-width: 860px) {
+    :global(main.titled > .heading) {
+      display: contents;
+    }
+    :global(main.titled > .body) {
+      order: 1;
+    }
+    .files {
+      order: 2;
+      width: 100%;
+      margin: 16px auto 0;
+    }
+  }
+  @media (max-width: 540px) {
+    .dates {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+</style>

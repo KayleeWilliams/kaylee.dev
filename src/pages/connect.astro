@@ -2,7 +2,9 @@
 import { pageSeo } from "@/lib/seo";
 import { inthUrl, personConfig, socialConfig } from "@/lib/site-config";
 import { withUtm } from "@/lib/utils/utm";
+import kaylee from "@/src/assets/kaylee.jpg";
 import Icon from "@/src/components/Icon.astro";
+import PhotoFile from "@/src/components/PhotoFile.astro";
 import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
@@ -14,14 +16,22 @@ const sites = [
 ---
 
 <SiteLayout {...pageSeo.connect} heading="Connect">
+  <div class="photo" slot="aside">
+    <PhotoFile
+      src={kaylee}
+      alt="Kaylee in front of the Golden Gate Bridge"
+      caption="San Francisco"
+      tilt={-2.2}
+    />
+  </div>
   <p>
-    For <a href="/about#speaking">speaking invitations</a>, please include the date, location and
-    who the talk is for.
+    {personConfig.speaking} Send me a message on LinkedIn, X or Bluesky and tell me when it is, where it is and who's coming. Here's{" "}
+    <a href="/experience#speaking">what I've done so far</a>.
   </p>
   <ul aria-label="Social profiles">
     {socialConfig.map(({ name, url, icon }) => (
       <li>
-        <a href={url} target="_blank" rel="noopener noreferrer">
+        <a class="row" href={url} target="_blank" rel="noopener noreferrer">
           <strong>
             <Icon name={icon} class="size-[18px]" /> {name}
           </strong>
@@ -37,6 +47,7 @@ const sites = [
     {sites.map(({ name, url }) => (
       <li>
         <a
+          class="row"
           href={withUtm(url, "connect", name.toLowerCase())}
           target="_blank"
           rel="noopener noreferrer"
@@ -48,12 +59,16 @@ const sites = [
       </li>
     ))}
   </ul>
-  <a class="share" href="/connect/share">
+  <a class="share tap" href="/connect/share">
     <Icon name="qr" class="size-5" /> Show QR code
   </a>
 </SiteLayout>
 
 <style>
+  .photo {
+    width: min(100% - 14px, 280px);
+    margin-top: 36px;
+  }
   p {
     font-size: 1.08rem;
   }
@@ -95,13 +110,18 @@ const sites = [
     overflow-wrap: anywhere;
   }
   .share {
-    min-height: 44px;
     margin-top: 20px;
     font-size: 0.98rem;
     font-weight: 650;
   }
   .share :global(svg) {
     color: var(--primary);
+  }
+  @media (max-width: 860px) {
+    .photo {
+      width: 180px;
+      margin-block: 20px 8px;
+    }
   }
   @media (max-width: 540px) {
     h2 {

@@ -2,8 +2,6 @@
 
 @source "../../src/**/*.{astro,ts,js}";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -29,52 +27,34 @@
   }
 }
 
-/* One neutral family, tinted toward the violet accent (hue 293), so both
-   themes read as the same site. Every text pair here clears WCAG AA. */
+/* Dark only. Red is reserved: --brand paints the name, photo files and the play
+   button. --primary is the same hue, lifted to clear WCAG AA as small text. */
 :root {
-  --background: oklch(0.99 0.004 293);
-  --foreground: oklch(0.2 0.02 293);
-  --card: oklch(1 0 0);
+  --background: oklch(0.12 0.004 26);
+  --foreground: oklch(0.96 0.006 60);
+  --card: oklch(0.17 0.006 26);
   --card-foreground: var(--foreground);
-  --border: oklch(0.25 0.03 293 / 0.12);
-  --primary: oklch(0.52 0.24 293);
-  --primary-foreground: oklch(1 0 0);
-  --primary-hover: oklch(0.46 0.22 293);
-  --muted: oklch(0.96 0.008 293);
-  --muted-foreground: oklch(0.5 0.02 293);
-  --positive: oklch(0.5 0.12 155);
-  --negative: oklch(0.52 0.2 22);
-  --grid-dot: oklch(0.2 0.02 293 / 0.14);
-}
-
-.dark {
-  --background: oklch(0.16 0.014 293);
-  --foreground: oklch(0.95 0.008 293);
-  --card: oklch(0.2 0.016 293);
-  --card-foreground: var(--foreground);
-  --border: oklch(0.29 0.02 293);
-  --primary: oklch(0.74 0.145 293);
-  --primary-foreground: oklch(0.18 0.03 293);
-  --primary-hover: oklch(0.8 0.11 293);
-  --muted: oklch(0.25 0.018 293);
-  --muted-foreground: oklch(0.72 0.02 293);
+  --border: oklch(0.33 0.008 26);
+  --underline: oklch(0.55 0.01 26);
+  --brand: oklch(0.605 0.235 26);
+  --primary: oklch(0.66 0.215 26);
+  --primary-foreground: var(--background);
+  --primary-hover: oklch(0.72 0.18 26);
+  --muted: oklch(0.22 0.008 26);
+  --muted-foreground: oklch(0.76 0.008 26);
   --positive: oklch(0.78 0.15 160);
   --negative: oklch(0.72 0.17 22);
-  --grid-dot: oklch(0.8 0.02 293 / 0.1);
+  --grid-dot: oklch(0.8 0.01 26 / 0.1);
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scroll-padding-block: 20px;
 }
 
-html.dark {
-  color-scheme: dark;
-}
-
 body {
-  font-family: var(--font-nunito);
+  font-family: var(--font-archivo);
   color: var(--foreground);
   background: var(--background);
 }
@@ -94,35 +74,13 @@ h3 {
   background-size: 40px 40px;
 }
 
-.theme-icon-sun {
-  display: none;
-}
-
-.dark .theme-icon-sun {
-  display: block;
-}
-
-.dark .theme-icon-moon {
-  display: none;
-}
-
-.disable-theme-transitions *,
-.disable-theme-transitions ::before,
-.disable-theme-transitions ::after {
-  transition: none !important;
-}
-
 .site {
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --rule: 1px;
-  --edge: oklch(0 0 0 / 10%);
+  --edge: oklch(1 0 0 / 10%);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
   font-variant-numeric: tabular-nums;
-}
-
-.dark .site {
-  --edge: oklch(1 0 0 / 10%);
 }
 
 @media (min-resolution: 2dppx) {
@@ -155,19 +113,33 @@ h3 {
     text-decoration-color: currentColor;
   }
 }
+/* Focus rings fit the text, not the tap target, and never cross a divider.
+   Red shapes set --ring to the foreground so their ring stays visible. */
 .site :focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
 }
-.site [data-theme-toggle] {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
+.site :where(p a) {
+  border-radius: 3px;
+}
+/* A 44px link. The padding gives its ring room beside the text. */
+.site .tap {
   min-height: 44px;
-  border-radius: 50%;
+  padding-inline: 9px;
+  margin-inline: -9px;
+  border-radius: 9px;
 }
-.site :where([data-theme-toggle]) span {
-  border-radius: inherit;
+.site .tap:focus-visible {
+  outline-offset: -6px;
+}
+/* A full-width row between two dividers. */
+.site .row {
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-radius: 9px;
+}
+.site .row:focus-visible {
+  outline-offset: -5px;
 }
 .site ::selection {
   background: color-mix(in oklch, var(--primary) 22%, var(--background));

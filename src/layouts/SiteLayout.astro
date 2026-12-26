@@ -1,10 +1,7 @@
 ---
-import { Image } from "astro:assets";
 import { inthUrl, personConfig as person, primaryLinks } from "@/lib/site-config";
-import portrait from "@/src/assets/kaylee.jpg";
-import Icon from "@/src/components/Icon.astro";
 import Social from "@/src/components/Social.astro";
-import ThemeSwitcher from "@/src/components/ThemeSwitcher.astro";
+import Wordmark from "@/src/components/Wordmark.astro";
 import BaseLayout from "./BaseLayout.astro";
 
 type Props = {
@@ -17,46 +14,37 @@ type Props = {
 const { heading, ...metadata } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const home = path === "/";
-const showProfiles = path !== "/connect";
 ---
 
 <BaseLayout {...metadata}>
   <a class="skip" href="#content">
     Skip to content
   </a>
-  <div class:list={["directory", { interior: !home }]}>
-    <aside>
-      <div class="profile">
-        <Image
-          src={portrait}
-          alt=""
-          width={224}
-          height={224}
-          format="webp"
-          quality={88}
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div>
-          {home ? (
-            <h1 class="name">{person.name}</h1>
-          ) : (
-            <a class="name" href="/" aria-label={person.name + " home"}>
-              {person.name}
-            </a>
-          )}
-          <p>
-            Founding engineer at <a href={inthUrl}>Inth</a>
-          </p>
-          <p>
-            Co-author of <a href={person.primaryProjectUrl}>c15t</a>
-          </p>
-        </div>
-        <ThemeSwitcher />
-      </div>
+  <div class:list={["page", { home }]}>
+    <div class="masthead">
+      {home ? (
+        <h1 class="name" aria-label={person.name}>
+          <span class="wide"><Wordmark text="full" stretch={1.55} /></span>
+          <span class="stacked">
+            <Wordmark text="first" stretch={1.05} />
+            <Wordmark text="last" stretch={1.4} />
+          </span>
+        </h1>
+      ) : (
+        <a class="name" href="/" aria-label={person.name + " home"}>
+          <Wordmark text="full" stretch={1.55} />
+        </a>
+      )}
+      <p>
+        Founding engineer at <a href={inthUrl}>Inth</a>
+        <br />
+        Co-author of <a href={person.primaryProjectUrl}>c15t</a>
+      </p>
+      <slot name="proof" />
       <nav aria-label="Primary">
         {primaryLinks.map(({ label, href }) => (
           <a
+            class="tap"
             href={href}
             aria-current={
               path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined
@@ -66,28 +54,25 @@ const showProfiles = path !== "/connect";
           </a>
         ))}
       </nav>
-      {/* Keep keyboard order aligned with the visible layout at each width. */}
-      {showProfiles && (
-        <div class="desktop">
-          <Social speaking={home} />
-        </div>
+    </div>
+    <main id="content" tabindex="-1" class:list={{ titled: heading }}>
+      {heading ? (
+        <>
+          <div class="heading">
+            <h1>{heading}</h1>
+            <slot name="aside" />
+          </div>
+          <div class="body">
+            <slot />
+          </div>
+        </>
+      ) : (
+        <slot />
       )}
-    </aside>
-    <main id="content" tabindex="-1">
-      {heading && (
-        <header>
-          <h1>{heading}</h1>
-          <a href="/">
-            <Icon name="arrow-left" /> Home
-          </a>
-        </header>
-      )}
-      <slot />
     </main>
-    <slot name="activity" />
-    {showProfiles && (
+    {path !== "/connect" && (
       <footer>
-        <Social speaking={home} />
+        <Social />
       </footer>
     )}
   </div>
@@ -106,215 +91,142 @@ const showProfiles = path !== "/connect";
   .skip:focus {
     transform: none;
   }
-  .directory {
+  .page {
+    --pad: clamp(16px, 2.6vw, 44px);
+    padding: var(--pad) var(--pad) 28px;
+  }
+  .masthead {
     display: grid;
-    grid-template-columns: minmax(248px, 28%) minmax(0, 1fr);
-    gap: 36px clamp(56px, 8vw, 116px);
-    width: min(100% - 96px, 1064px);
-    margin: auto;
-    --top: clamp(64px, 7vw, 100px);
-    padding-block: var(--top) 24px;
-  }
-  .profile {
-    position: relative;
-  }
-  img {
-    width: 78px;
-    flex: none;
-    display: block;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 12px;
-    margin-bottom: 20px;
-  }
-  .profile :global(button) {
-    position: absolute;
-    top: -8px;
-    right: 0;
+    grid-template-columns: 1fr auto;
+    gap: 18px 24px;
+    align-items: center;
   }
   .name {
+    --ring: var(--foreground);
     display: block;
-    font-size: clamp(1.8rem, 2.6vw, 2.12rem);
-    font-weight: 770;
-    letter-spacing: -0.047em;
-    line-height: 1.12;
-    margin-bottom: 11px;
+    color: var(--brand);
   }
-  .profile p {
-    color: var(--muted-foreground);
-    font-size: 1rem;
-    line-height: 1.58;
+  .home .name {
+    grid-column: 1 / -1;
   }
-  .profile p a {
-    color: var(--foreground);
-    font-weight: 650;
+  .stacked {
+    display: none;
+  }
+  .page:not(.home) .name {
+    width: min(100%, 340px);
+  }
+  .page:not(.home) .masthead p {
+    grid-row: 2;
+  }
+  .masthead p {
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .masthead p a {
+    padding-block: 4px;
     text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: var(--border);
   }
   nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-block: 25px 12px;
-    font-size: 1rem;
+    display: flex;
+    gap: clamp(8px, 1.6vw, 26px);
     font-weight: 600;
   }
-  nav a,
-  header a {
-    display: inline-flex;
-    min-height: 44px;
+  nav a {
+    display: inline-grid;
+    place-items: center;
     min-width: 44px;
-    align-items: center;
-    gap: 5px;
+  }
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
   }
   main {
-    min-width: 0;
-  }
-  footer {
-    display: none;
+    margin-top: 40px;
   }
   main:focus {
     outline-offset: 6px;
   }
-  .interior {
-    padding-bottom: 52px;
+  .page:not(.home) main {
+    max-width: 720px;
+    margin: clamp(44px, 6vw, 84px) auto 0;
   }
-  .interior aside {
+  .page:not(.home) main.titled {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 24px clamp(32px, 5vw, 88px);
+    max-width: none;
+  }
+  .heading {
     align-self: start;
   }
-  nav a[aria-current] {
-    color: var(--primary);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
+  .heading h1 {
+    font-size: clamp(2rem, 3.6vw, 3.1rem);
+    font-weight: 750;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
   }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
+  .body {
+    max-width: 760px;
+    min-width: 0;
   }
-  header h1 {
-    font-size: 1.6rem;
-    font-weight: 760;
-    line-height: 1.25;
-    letter-spacing: -0.04em;
+  footer {
+    margin-top: 32px;
   }
-  header a {
-    color: var(--muted-foreground);
-    font-size: 0.93rem;
-    font-weight: 580;
-  }
-  :where(.interior main) :global(:where(h2)) {
-    font-size: 1.26rem;
-    font-weight: 740;
-    letter-spacing: -0.028em;
+  .body :global(:where(h2)) {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.35;
   }
-  :where(.interior main) :global(:where(p)) {
+  .body :global(:where(p)) {
     max-width: 65ch;
-    line-height: 1.58;
+    line-height: 1.55;
     text-wrap: pretty;
   }
-  :where(.interior main) :global(:where(p a)) {
-    font-weight: 660;
+  .body :global(:where(p a)) {
+    font-weight: 600;
     text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: color-mix(in oklch, var(--primary) 46%, transparent);
   }
-  @media (min-height: 590px) and (min-width: 806px) {
-    .interior aside {
-      position: sticky;
-      top: var(--top);
-    }
-  }
-  @media (max-height: 830px) {
-    .directory {
-      --top: 40px;
-      padding-bottom: 8px;
-      gap: 18px clamp(56px, 8vw, 116px);
-    }
-    .directory.interior {
-      padding-bottom: 40px;
-    }
-  }
-  @media (max-width: 970px) {
-    .directory {
-      width: calc(100% - 60px);
-      grid-template-columns: 225px minmax(0, 1fr);
-      column-gap: 46px;
-    }
-  }
-  @media (max-width: 805px) {
-    .directory {
-      width: min(100% - 44px, 620px);
+  @media (max-width: 860px) {
+    .masthead {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: 28px 12px;
-      gap: 18px;
-    }
-    aside {
-      display: contents;
-    }
-    .desktop {
-      display: none;
-    }
-    footer {
-      display: block;
-    }
-    .profile {
-      display: flex;
-      align-items: center;
       gap: 14px;
     }
-    .profile :global(button) {
-      position: static;
-      align-self: start;
-      margin: -6px -10px 0 auto;
+    .wide {
+      display: none;
     }
-    .profile p {
-      font-size: 0.935rem;
-      line-height: 1.4;
+    .stacked {
+      display: grid;
+      gap: 8px;
     }
-    .name {
-      font-size: 1.4rem;
-      margin-bottom: 5px;
+    .page:not(.home) .name {
+      width: min(74%, 300px);
     }
-    img {
-      width: min(17vw, 72px);
-      margin: 0;
+    .page:not(.home) .masthead p {
+      grid-row: auto;
     }
     nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 6px;
       justify-content: space-between;
-      margin: -11px 0 -6px;
-      font-size: 0.95rem;
     }
-    .directory.interior {
-      padding-bottom: 24px;
+    main {
+      margin-top: 28px;
     }
-    header h1 {
-      font-size: 1.45rem;
+    .page:not(.home) main {
+      margin-top: 32px;
     }
-    :where(.interior main) :global(:where(h2)) {
-      font-size: 1.18rem;
+    .page:not(.home) main.titled {
+      grid-template-columns: minmax(0, 1fr);
     }
-  }
-  @media (max-width: 405px) {
-    .directory {
-      width: calc(100% - 32px);
-    }
-    .profile {
-      gap: 10px;
-    }
-    .profile p {
-      font-size: 0.87rem;
-    }
-    .name {
-      font-size: 1.25rem;
+    .body {
+      max-width: none;
     }
   }
 </style>

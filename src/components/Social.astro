@@ -1,9 +1,6 @@
 ---
 import { socialConfig } from "@/lib/site-config";
 import Icon from "./Icon.astro";
-
-type Props = { speaking: boolean };
-const { speaking } = Astro.props;
 ---
 
 <div class="profiles">
@@ -14,18 +11,13 @@ const { speaking } = Astro.props;
           href={url}
           aria-label={name}
           title={name}
-          class="grid size-11 place-items-center rounded-full hover:bg-muted hover:text-primary"
+          class="grid size-11 place-items-center rounded-full focus-visible:-outline-offset-4 hover:bg-muted hover:text-primary"
         >
           <Icon name={icon} class="size-[18px]" />
         </a>
       </li>
     ))}
   </ul>
-  {speaking && (
-    <a href="/about#speaking">
-      Speaking <Icon name="arrow-right" />
-    </a>
-  )}
 </div>
 
 <style>
@@ -35,16 +27,7 @@ const { speaking } = Astro.props;
     flex-wrap: wrap;
     gap: 0 18px;
   }
-  .profiles > a {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 44px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--muted-foreground);
-  }
-  @media (max-width: 805px) {
+  @media (max-width: 860px) {
     .profiles {
       justify-content: space-between;
     }

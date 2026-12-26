@@ -1,8 +1,8 @@
 ---
 title: "Privacy engineering"
 ---
-At Inth, I design and build the systems that enforce consent and detect changes in how software collects and shares personal data.
+At Inth, I build consent SDKs and tools that spot when software sends personal data somewhere new.
 
-Our [web and mobile SDKs](https://inth.com/docs/sdk) apply regional consent policies. [Code Audit](https://inth.com/platform/code-audit) traces new data flows to specific lines in a pull request. In production, [Website Audit](https://inth.com/platform/website-audit) records what browsers send to third parties across regions and consent states.
+Our [web and mobile SDKs](https://inth.com/docs/sdk) ask for consent and follow the rules for the visitor's region. [Code Audit](https://inth.com/docs/code-audit) comments on the line in a pull request that sends personal data to a new vendor. [Website Audit](https://inth.com/docs/website-audit) scans the live site to see what loads before anyone has agreed to it.
 
-Engineering and privacy teams use [Inth Agent](https://inth.com/platform/agent) to review that evidence against their own policies and regulatory guidance.
+A lot of code is written by agents now, so we build for them too. Your coding agent can set Inth up, and you can ask [Claude or ChatGPT](https://inth.com/docs/mcp) to change your consent rules or go through what the audits found.

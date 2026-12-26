@@ -2,9 +2,9 @@ import { personConfig } from "@/lib/site-config";
 
 export type SeoKey =
   | "home"
-  | "about"
   | "projects"
   | "blog"
+  | "experience"
   | "connect"
   | "share";
 
@@ -18,11 +18,6 @@ export const pageSeo: Record<SeoKey, { title: string; description: string }> = {
     title: "Kaylee Williams, founding engineer at Inth",
     description: personConfig.description,
   },
-  about: {
-    title: "About Kaylee Williams",
-    description:
-      "Kaylee Williams works on privacy engineering at Inth. Read about her work, past talks and availability for conferences and meetups.",
-  },
   projects: {
     title: "Projects by Kaylee Williams",
     description:
@@ -32,6 +27,11 @@ export const pageSeo: Record<SeoKey, { title: string; description: string }> = {
     title: "Writing by Kaylee Williams",
     description:
       "Essays and engineering posts by Kaylee Williams on privacy, browser performance, coding agents and developer tools.",
+  },
+  experience: {
+    title: "Experience and talks by Kaylee Williams",
+    description:
+      "Kaylee Williams is a founding engineer at Inth, working on consent SDKs and audit tools. See past roles, talks and judging.",
   },
   connect: {
     title: "Connect with Kaylee Williams",

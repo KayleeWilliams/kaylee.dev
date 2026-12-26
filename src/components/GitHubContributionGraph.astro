@@ -28,20 +28,18 @@ const readouts = days.map(({ count, date }, index) => {
   const label = `${dayLabel.format(new Date(date))} · ${contributions}`;
   return playable ? `${label} · ${notes[index].name}` : label;
 });
-const summary =
-  calendar &&
-  `${calendar.total.toLocaleString("en-GB")} contributions in ${calendar.rangeDays} days`;
+const range = calendar && `Last ${calendar.rangeDays} days`;
 ---
 
 {github && (
   <section class="activity" aria-label="GitHub contributions">
     <div class="graph-heading">
       <h2>
-        <a href={github}>
+        <a class="tap" href={github}>
           GitHub activity <Icon name="arrow-up-right" />
         </a>
       </h2>
-      {days.length > 0 && <span data-summary>{summary}</span>}
+      {days.length > 0 && <span data-summary>{range}</span>}
       {playable && (
         <button
           type="button"
@@ -74,7 +72,7 @@ const summary =
           </div>
           <input
             type="range"
-            aria-label={`${summary}. Explore GitHub contributions by day`}
+            aria-label={`GitHub contributions by day. ${range}`}
             min="0"
             max={days.length - 1}
             value={days.length - 1}
@@ -118,7 +116,6 @@ const summary =
 
 <style>
   .activity {
-    grid-column: 1 / -1;
     min-width: 0;
   }
   .graph-heading {
@@ -126,7 +123,8 @@ const summary =
     grid-template-columns: 1fr auto auto;
     gap: 0 22px;
     align-items: center;
-    margin-bottom: 10px;
+    min-height: 44px;
+    margin-bottom: 4px;
   }
   .listen:not([hidden]) {
     display: flex;
@@ -147,7 +145,7 @@ const summary =
     width: 28px;
     height: 28px;
     color: var(--primary-foreground);
-    background: var(--primary);
+    background: var(--brand);
     border-radius: 50%;
     transition: background-color 150ms var(--ease);
   }
@@ -160,15 +158,21 @@ const summary =
     display: none;
   }
   h2 {
-    font-size: 1.2rem;
-    font-weight: 730;
-    letter-spacing: -0.03em;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   h2 a {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 44px;
+  }
+  .listen:focus-visible {
+    outline: 0;
+  }
+  .listen:focus-visible .disc {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
   }
   [data-summary],
   .dates {
@@ -187,17 +191,17 @@ const summary =
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     align-items: center;
-    gap: min(0.21vw, 2.5px);
-    height: 126px;
+    gap: 1px;
+    height: 76px;
   }
   time {
     display: block;
     height: max(2px, var(--amount));
-    background: var(--primary);
-    border-radius: 16px;
+    background: color-mix(in oklch, var(--foreground) 80%, var(--background));
   }
-  time[data-now] ~ time:not([data-selected]) {
-    background: color-mix(in oklch, var(--primary) 70%, var(--background));
+  /* Days already played. */
+  time:has(~ time[data-now]) {
+    background: var(--brand);
   }
   time[data-now] {
     display: flex;
@@ -267,14 +271,8 @@ const summary =
   .dates span:last-child {
     text-align: end;
   }
-  @media (max-height: 830px) {
-    .bars {
-      height: 98px;
-    }
-  }
   @media (max-width: 805px) {
     .bars {
-      gap: 1px;
       height: 94px;
     }
   }

@@ -1,9 +1,10 @@
 ---
 import { getAllProjects } from "@/lib/get-all-projects";
+import { getBlogListing } from "@/lib/get-blog-posts";
 import { getSiteContent } from "@/lib/get-site-content";
 import { renderMarkdown } from "@/lib/render-markdown";
 import { pageSeo } from "@/lib/seo";
-import { inthUrl } from "@/lib/site-config";
+import { withUtm } from "@/lib/utils/utm";
 import GitHubContributionGraph from "@/src/components/GitHubContributionGraph.astro";
 import Icon from "@/src/components/Icon.astro";
 import Stats from "@/src/components/Stats.astro";
@@ -11,24 +12,32 @@ import SiteLayout from "@/src/layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-const [hero, projects] = await Promise.all([getSiteContent("hero"), getAllProjects()]);
+const [hero, projects, listing] = await Promise.all([
+  getSiteContent("hero"),
+  getAllProjects(),
+  getBlogListing(),
+]);
+const posts = listing.slice(0, 3);
+const month = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 ---
 
 <SiteLayout {...pageSeo.home}>
+  <div class="phone" slot="proof">
+    <Stats />
+  </div>
   <div class="work">
     <section class="inth">
-      <div class="heading">
-        <h2>{hero.title}</h2>
-        <a href={inthUrl}>
-          inth.com <Icon name="arrow-up-right" />
-        </a>
-      </div>
+      <h2>{hero.title}</h2>
       <Fragment set:html={renderMarkdown(hero.content)} />
     </section>
-    <section class="projects">
+    <section>
       <div class="heading">
         <h2>Open source</h2>
-        <a href="/projects">
+        <a class="tap" href="/projects">
           All projects <Icon name="arrow-right" />
         </a>
       </div>
@@ -36,89 +45,132 @@ const [hero, projects] = await Promise.all([getSiteContent("hero"), getAllProjec
         ({ title, description, github, featured }) =>
           featured && (
             <details name="work">
-              <summary>
+              <summary class="row">
                 <strong>{title}</strong>
                 <span>{featured.subject}</span>
                 <i aria-hidden="true"></i>
               </summary>
-              <div class="detail">
-                <p>{description}</p>
-                <div class="resources">
-                  {Object.entries({ Source: github, ...featured.links }).map(([label, href]) => (
-                    <a href={href}>
-                      {label}
-                      <Icon name="arrow-up-right" />
-                    </a>
-                  ))}
-                </div>
+              <p>{description}</p>
+              <div class="resources">
+                {Object.entries({ Source: github, ...featured.links }).map(([label, href]) => (
+                  <a class="tap" href={href}>
+                    {label}
+                    <Icon name="arrow-up-right" />
+                  </a>
+                ))}
               </div>
             </details>
           )
       )}
+      <div class="desktop">
+        <Stats />
+      </div>
     </section>
-    <Stats />
+    {posts.length > 0 && (
+      <section>
+        <div class="heading">
+          <h2>Writing</h2>
+          <a class="tap" href="/blog">
+            All posts <Icon name="arrow-right" />
+          </a>
+        </div>
+        <ul>
+          {posts.map((post) => (
+            <li>
+              <a class="row" href={post.source ? withUtm(post.href, "home") : post.href}>
+                <strong>{post.title}</strong>
+                <time datetime={post.publishedAt.toISOString()}>
+                  {month.format(post.publishedAt)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    <GitHubContributionGraph />
   </div>
-  <GitHubContributionGraph slot="activity" />
 </SiteLayout>
 
 <style>
-  .heading a,
-  .resources a {
-    display: inline-flex;
-    min-height: 44px;
-    min-width: 44px;
-    align-items: center;
-    gap: 5px;
+  /* On one column, the numbers move up under the name to stay on the first screen. */
+  .phone {
+    display: none;
   }
+  /* Floats let each column flow alone, so opening a project never moves the
+     left one, while the source order still matches the phone layout. */
+  .work {
+    display: flow-root;
+  }
+  .work > :global(*) {
+    float: left;
+    clear: left;
+    width: calc(50% - clamp(16px, 2.5vw, 44px));
+  }
+  .work > :global(:nth-child(even)) {
+    float: right;
+    clear: right;
+  }
+  .work > :global(:nth-child(n + 3)) {
+    margin-top: 40px;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  /* As tall as Open source with every project closed, so Writing and GitHub
+     activity start level. */
   .inth {
-    margin-bottom: 26px;
+    min-height: 262px;
+    padding-top: 9px;
   }
   .inth :global(p) {
-    font-size: 1.08rem;
-    line-height: 1.58;
-    max-width: 65ch;
+    margin-top: 0.75em;
+    max-width: 64ch;
+    font-size: 1.12rem;
+    line-height: 1.5;
     text-wrap: pretty;
   }
-  .inth :global(p + p) {
-    margin-top: 0.8em;
-  }
   .inth :global(p a) {
-    display: inline-block;
-    max-width: 100%;
-    font-weight: 660;
+    font-weight: 600;
     text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
-    text-decoration-color: color-mix(in oklch, var(--primary) 46%, transparent);
   }
   .heading {
+    min-height: 44px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
   }
-  h2 {
-    font-size: 1.33rem;
-    font-weight: 740;
-    letter-spacing: -0.035em;
+  .heading a,
+  .resources a {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    min-width: 44px;
+    font-weight: 600;
   }
   .heading a {
     color: var(--muted-foreground);
-    font-size: 0.93rem;
-    font-weight: 580;
   }
-  details {
-    border-top: var(--rule) solid var(--border);
+  details,
+  li {
+    border-top: 1px solid var(--border);
   }
-  details:last-of-type {
-    border-bottom: var(--rule) solid var(--border);
+  details:last-of-type,
+  li:last-child {
+    border-bottom: 1px solid var(--border);
   }
   summary {
     display: grid;
-    grid-template-columns: minmax(118px, 28%) 1fr 18px;
-    gap: 12px;
-    min-height: 55px;
-    padding-block: 8px;
+    grid-template-columns: minmax(0, 1fr) auto 18px;
+    gap: 16px;
     align-items: center;
+    min-height: 54px;
     list-style: none;
     cursor: pointer;
     touch-action: manipulation;
@@ -127,14 +179,15 @@ const [hero, projects] = await Promise.all([getSiteContent("hero"), getAllProjec
   summary::-webkit-details-marker {
     display: none;
   }
-  strong {
+  summary strong {
     font-size: 1.12rem;
-    letter-spacing: -0.025em;
-    font-weight: 740;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: color 150ms ease-out;
   }
   summary span {
-    font-size: 0.96rem;
     color: var(--muted-foreground);
+    font-size: 0.96rem;
   }
   summary i {
     display: grid;
@@ -143,89 +196,90 @@ const [hero, projects] = await Promise.all([getSiteContent("hero"), getAllProjec
   }
   summary i::before,
   summary i::after {
-    content: "";
-    grid-area: 1/1;
+    grid-area: 1 / 1;
     width: 13px;
-    height: 1.5px;
+    height: 2px;
+    content: "";
     background: currentColor;
-    border-radius: 2px;
   }
   summary i::after {
     transform: rotate(90deg);
     transition: transform 160ms var(--ease);
   }
   [open] summary i::after {
-    transform: rotate(0deg);
+    transform: none;
   }
-  [open] summary strong,
-  [open] summary i {
+  [open] summary :is(strong, i) {
     color: var(--primary);
   }
   @media (hover: hover) and (pointer: fine) {
     summary:hover strong,
-    summary:hover i {
+    li a:hover strong {
       color: var(--primary);
     }
   }
-  .detail {
-    padding-bottom: 10px;
-  }
-  .detail p {
-    max-width: 63ch;
-    text-wrap: pretty;
-    font-size: 1.02rem;
+  details :global(p) {
+    max-width: 62ch;
     line-height: 1.55;
+    text-wrap: pretty;
   }
   .resources {
-    margin-top: 6px;
     display: flex;
     flex-wrap: wrap;
-    gap: 0 24px;
-    font-size: 0.91rem;
-    font-weight: 640;
+    gap: 0 22px;
+    padding-bottom: 6px;
   }
-  .resources :global(svg) {
-    height: 14px;
-    width: 14px;
+  li a {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: 14px;
+  }
+  li strong {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  time {
+    flex: none;
     color: var(--muted-foreground);
+    font-size: 0.9rem;
   }
-  @media (max-width: 805px) {
+  @media (max-width: 860px) {
+    .phone {
+      display: block;
+      margin-block: -16px -10px;
+    }
+    .desktop {
+      display: none;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .work > :global(:nth-child(n)) {
+      width: auto;
+      margin-top: 0;
+    }
     .inth {
-      margin-bottom: 20px;
-    }
-    .inth :global(p) {
-      font-size: 1rem;
+      min-height: 0;
     }
   }
-  @media (max-width: 540px) {
+  @media (max-width: 440px) {
     summary {
-      grid-template-columns: minmax(105px, 33%) 1fr 16px;
-      min-height: 52px;
-      gap: 8px;
-    }
-    strong {
-      font-size: 1rem;
+      grid-template-columns: minmax(0, 1fr) 18px;
+      row-gap: 0;
+      padding-block: 10px;
     }
     summary span {
-      font-size: 0.875rem;
+      grid-row: 2;
     }
-    .detail p {
-      font-size: 0.96rem;
-    }
-    .resources {
-      gap: 0 15px;
-    }
-    .resources a {
-      font-size: 0.875rem;
-      gap: 3px;
-    }
-  }
-  @media (max-width: 350px) {
-    .resources {
-      gap: 0 10px;
-    }
-    .resources a {
-      font-size: 0.84rem;
+    summary i {
+      grid-area: 1 / 2 / 3 / 3;
     }
   }
 </style>
